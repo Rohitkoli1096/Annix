@@ -36,6 +36,7 @@ import type {
   StreakCountMode,
   WhatsAppLogRecord,
 } from '../types.ts';
+import { usePWAInstall } from '../hooks/usePWA.ts';
 import { DownloadAppModal, type DeviceTab } from './PWAControls.tsx';
 import { ToggleSwitch } from './ToggleSwitch.tsx';
 
@@ -57,6 +58,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onRefresh,
 }) => {
   const isAdmin = !user || user.role === 'ADMIN';
+  const { isInstallable, isInstalled, install } = usePWAInstall();
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [downloadDevice, setDownloadDevice] = useState<DeviceTab>('ANDROID');
   const [messName, setMessName] = useState(messConfig.name);
@@ -460,16 +462,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
           {/* Language Preference */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-4 flex flex-col justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-lg bg-[#1B5E3A]/10 dark:bg-emerald-950/60 text-[#1B5E3A] dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-8 rounded-lg bg-[#1B5E3A]/10 dark:bg-emerald-950/60 text-[#1B5E3A] dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <Globe className="h-4 w-4" />
               </div>
-              <div>
-                <p className="text-xs font-bold text-slate-900 dark:text-white">Display Language</p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">English · हिन्दी · मराठी</p>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate-900 dark:text-white truncate">Language</p>
+                <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate">EN · HI · MR</p>
               </div>
             </div>
             <div>
@@ -478,15 +480,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           {/* Light / Dark Theme */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-4 flex flex-col justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
                 {theme === 'dark' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
               </div>
-              <div>
-                <p className="text-xs font-bold text-slate-900 dark:text-white">Appearance Mode</p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Active: {theme === 'dark' ? 'Dark Slate' : 'Emerald Light'}
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate-900 dark:text-white truncate">Appearance</p>
+                <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  {theme === 'dark' ? 'Dark Slate' : 'Emerald Light'}
                 </p>
               </div>
             </div>
@@ -494,36 +496,41 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <button
                 type="button"
                 onClick={onToggleTheme}
-                className="min-h-[40px] w-full inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="min-h-[38px] w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
               >
-                {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-slate-700" />}
-                {theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-amber-400 shrink-0" /> : <Moon className="h-3.5 w-3.5 text-slate-700 shrink-0" />}
+                <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
               </button>
             )}
           </div>
 
           {/* Install Annix Progressive Web App */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-4 flex flex-col justify-between gap-3">
+          <div className="col-span-2 md:col-span-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-lg bg-[#F96E2A]/10 text-[#F96E2A] flex items-center justify-center shrink-0">
+              <div className="h-8 w-8 rounded-lg bg-[#F96E2A]/10 text-[#F96E2A] flex items-center justify-center shrink-0">
                 <Smartphone className="h-4 w-4" />
               </div>
-              <div>
-                <p className="text-xs font-bold text-slate-900 dark:text-white">Annix Web App (PWA)</p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">Home Screen · Offline Cache &amp; QR</p>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate-900 dark:text-white truncate">Annix Web App (PWA)</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Home Screen · Offline Cache &amp; QR</p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex gap-2">
               <button
                 type="button"
-                onClick={() => {
+                disabled={isInstalled}
+                onClick={async () => {
+                  if (isInstallable) {
+                    const ok = await install();
+                    if (ok) return;
+                  }
                   setDownloadDevice('ANDROID');
                   setDownloadOpen(true);
                 }}
-                className="min-h-[40px] flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1B5E3A] px-3 py-2 text-xs font-semibold text-white hover:bg-[#14472B] cursor-pointer whitespace-nowrap"
+                className="min-h-[38px] flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1B5E3A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#14472B] disabled:opacity-60 cursor-pointer whitespace-nowrap"
               >
                 <Download className="h-3.5 w-3.5 text-[#F96E2A]" />
-                Install App (PWA)
+                {isInstalled ? 'Annix App Installed' : 'Install App'}
               </button>
             </div>
           </div>
@@ -573,8 +580,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div className="lg:col-span-2">
+        <div className="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
+          <div className="col-span-2 lg:col-span-2">
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Mess Name</label>
             <input
               type="text"
@@ -586,7 +593,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Full Time Fee (L + D, INR)
+              Full Time (L+D ₹)
             </label>
             <input
               type="number"
@@ -598,7 +605,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-              One Time — Lunch Only (INR)
+              Lunch Only (₹)
             </label>
             <input
               type="number"
@@ -610,7 +617,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-              One Time — Dinner Only (INR)
+              Dinner Only (₹)
             </label>
             <input
               type="number"
@@ -620,17 +627,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-sm text-slate-900 dark:text-slate-100"
             />
           </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Billing Model</label>
             <select
               value={billingModel}
               onChange={(e) => setBillingModel(e.target.value as BillingModel)}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100"
             >
-              <option value="POSTPAID">Postpaid (Live Net Payable)</option>
-              <option value="PREPAID">Prepaid (Carry-Forward Rebate Credit)</option>
+              <option value="POSTPAID">Postpaid (Live Net)</option>
+              <option value="PREPAID">Prepaid (Credit)</option>
             </select>
           </div>
         </div>
@@ -915,51 +920,51 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-            <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 px-3.5 py-2.5 cursor-pointer">
-              <span className="font-medium text-slate-800 dark:text-slate-200">Auto EOD Absent &amp; Rebate Sync</span>
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 text-xs">
+            <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 px-3 py-2.5 cursor-pointer">
+              <span className="font-medium text-slate-800 dark:text-slate-200 leading-tight">Auto EOD Absent</span>
               <input
                 type="checkbox"
                 checked={autoEodEnabled}
                 onChange={(e) => setAutoEodEnabled(e.target.checked)}
-                className="rounded border-slate-300 dark:border-slate-600"
+                className="rounded border-slate-300 dark:border-slate-600 shrink-0"
               />
             </label>
-            <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 px-3.5 py-2.5 cursor-pointer">
-              <span className="font-medium text-slate-800 dark:text-slate-200">
-                Auto Midnight Counter QR Rotate
+            <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 px-3 py-2.5 cursor-pointer">
+              <span className="font-medium text-slate-800 dark:text-slate-200 leading-tight">
+                Auto QR Rotate
                 {messConfig.subscriptionPlanId === 'FREE' && (
-                  <span className="ml-1.5 rounded bg-slate-900 px-1 py-0.5 text-[10px] font-bold text-white">PRO ₹99</span>
+                  <span className="ml-1 rounded bg-slate-900 px-1 py-0.5 text-[9px] font-bold text-white">PRO</span>
                 )}
               </span>
               <input
                 type="checkbox"
                 checked={autoRotateDailyQr}
                 onChange={(e) => setAutoRotateDailyQr(e.target.checked)}
-                className="rounded border-slate-300 dark:border-slate-600"
+                className="rounded border-slate-300 dark:border-slate-600 shrink-0"
               />
             </label>
-            <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 px-3.5 py-2.5 cursor-pointer">
-              <span className="font-medium text-slate-800 dark:text-slate-200">Auto Low-Stock Pantry Notes</span>
+            <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 px-3 py-2.5 cursor-pointer">
+              <span className="font-medium text-slate-800 dark:text-slate-200 leading-tight">Low-Stock Notes</span>
               <input
                 type="checkbox"
                 checked={autoLowStockAlert}
                 onChange={(e) => setAutoLowStockAlert(e.target.checked)}
-                className="rounded border-slate-300 dark:border-slate-600"
+                className="rounded border-slate-300 dark:border-slate-600 shrink-0"
               />
             </label>
-            <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 px-3.5 py-2.5 cursor-pointer">
-              <span className="font-medium text-slate-800 dark:text-slate-200">Auto Monthly Fee Rollover</span>
+            <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 px-3 py-2.5 cursor-pointer">
+              <span className="font-medium text-slate-800 dark:text-slate-200 leading-tight">Monthly Rollover</span>
               <input
                 type="checkbox"
                 checked={autoMonthlyInvoiceRollover}
                 onChange={(e) => setAutoMonthlyInvoiceRollover(e.target.checked)}
-                className="rounded border-slate-300 dark:border-slate-600"
+                className="rounded border-slate-300 dark:border-slate-600 shrink-0"
               />
             </label>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 px-3.5 py-2 md:col-span-2">
+            <div className="col-span-2 flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 px-3 py-2">
               <span className="font-medium text-slate-800 dark:text-slate-200">
-                Auto Check-Out Open Dining Shifts After
+                Auto Check-Out Shifts After
               </span>
               <select
                 value={autoCheckoutHours}
@@ -973,7 +978,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <option value={6}>6 hours</option>
               </select>
             </div>
-            <label className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 px-3.5 py-2.5 cursor-pointer">
+            <label className="col-span-2 sm:col-span-1 flex items-center justify-between gap-2 rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 px-3 py-2.5 cursor-pointer">
               <span className="font-medium text-emerald-950 dark:text-emerald-200 inline-flex items-center gap-1.5">
                 <Cpu className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 Auto AI Tomorrow Menu Planner
@@ -982,19 +987,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="checkbox"
                 checked={autoAiMenuEnabled}
                 onChange={(e) => setAutoAiMenuEnabled(e.target.checked)}
-                className="rounded border-emerald-300 dark:border-emerald-700"
+                className="rounded border-emerald-300 dark:border-emerald-700 shrink-0"
               />
             </label>
-            <label className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 px-3.5 py-2.5 cursor-pointer md:col-span-2">
+            <label className="col-span-2 flex items-center justify-between gap-2 rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 px-3 py-2.5 cursor-pointer">
               <span className="font-medium text-emerald-950 dark:text-emerald-200 inline-flex items-center gap-1.5">
                 <Cpu className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                Auto AI Ops, Waste &amp; Expense Guard (Pinned Kitchen Briefing)
+                Auto AI Ops, Waste &amp; Expense Guard (Pinned Briefing)
               </span>
               <input
                 type="checkbox"
                 checked={autoAiOpsGuardEnabled}
                 onChange={(e) => setAutoAiOpsGuardEnabled(e.target.checked)}
-                className="rounded border-emerald-300 dark:border-emerald-700"
+                className="rounded border-emerald-300 dark:border-emerald-700 shrink-0"
               />
             </label>
           </div>
@@ -1085,7 +1090,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">UPI ID (VPA)</label>
             <input
@@ -1093,7 +1098,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               value={upiId}
               onChange={(e) => setUpiId(e.target.value)}
               placeholder="e.g., annix@okicici"
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-sm text-slate-900 dark:text-slate-100"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs sm:text-sm text-slate-900 dark:text-slate-100"
             />
           </div>
           <div>
@@ -1102,7 +1107,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               type="text"
               value={payeeName}
               onChange={(e) => setPayeeName(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100"
             />
           </div>
         </div>

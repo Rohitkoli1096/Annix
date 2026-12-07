@@ -344,11 +344,11 @@ export const SubscriptionView: React.FC<SubscriptionViewProps> = ({
           </div>
 
           {/* Monthly / Annual Billing Toggle */}
-          <div className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-1 self-start lg:self-center">
+          <div className="grid grid-cols-2 sm:inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-1 w-full lg:w-auto lg:self-center">
             <button
               type="button"
               onClick={() => setBillingCycle('MONTHLY')}
-              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`rounded-lg px-3 sm:px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap text-center ${
                 billingCycle === 'MONTHLY'
                   ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -359,13 +359,13 @@ export const SubscriptionView: React.FC<SubscriptionViewProps> = ({
             <button
               type="button"
               onClick={() => setBillingCycle('ANNUAL')}
-              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`rounded-lg px-3 sm:px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap text-center ${
                 billingCycle === 'ANNUAL'
                   ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              Annual Billing <span className="text-teal-700 dark:text-emerald-400 ml-1">Save 17%</span>
+              Annual <span className="text-teal-700 dark:text-emerald-400 ml-1">Save 17%</span>
             </button>
           </div>
         </div>

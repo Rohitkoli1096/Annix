@@ -1308,12 +1308,12 @@ export default function App() {
 
           {loading && !messConfig ? (
             <div className="space-y-4">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 {[1, 2, 3].map((n) => (
-                  <div key={n} className="h-44 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900" />
+                  <div key={n} className="h-36 sm:h-44 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900" />
                 ))}
               </div>
-              <div className="h-60 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900" />
+              <div className="h-56 sm:h-60 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900" />
             </div>
           ) : messConfig && seatStats && integrations ? (
             <div key={activeTab} className="mm-page-transition">
@@ -1473,12 +1473,24 @@ export default function App() {
           {mobileBottomTabs.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
+            const mobileLabel =
+              item.id === 'overview'
+                ? 'Home'
+                : item.id === 'menu'
+                  ? 'Menu'
+                  : item.id === 'attendance'
+                    ? 'Attendance'
+                    : item.id === 'members'
+                      ? 'Members'
+                      : item.id === 'billing'
+                        ? 'Billing'
+                        : item.label;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`relative min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors cursor-pointer ${
+                className={`relative min-h-[44px] px-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium tracking-tight transition-colors cursor-pointer ${
                   active ? 'text-[#1B5E3A] dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
@@ -1488,8 +1500,8 @@ export default function App() {
                     className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-7 rounded-full bg-[#1B5E3A] dark:bg-emerald-400"
                   />
                 )}
-                <Icon className="h-[18px] w-[18px]" />
-                <span className="truncate max-w-[68px]">{item.label}</span>
+                <Icon className="h-[18px] w-[18px] shrink-0" />
+                <span className="leading-none whitespace-nowrap">{mobileLabel}</span>
               </button>
             );
           })}

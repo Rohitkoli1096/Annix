@@ -411,43 +411,43 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Sub-Navigation Segmented Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-        <div className="inline-flex flex-wrap gap-1 rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 sm:p-3">
+        <div className="grid grid-cols-3 sm:inline-flex gap-1 rounded-xl bg-slate-100 dark:bg-slate-800 p-1 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setSubTab('analytics')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3.5 py-1.5 text-[11.5px] sm:text-xs font-semibold cursor-pointer whitespace-nowrap ${
               subTab === 'analytics'
                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <BarChart3 className="h-3.5 w-3.5" />
-            AI Forecast &amp; Expenses
+            <BarChart3 className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">AI &amp; Forecast</span>
           </button>
           <button
             type="button"
             onClick={() => setSubTab('inventory')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3.5 py-1.5 text-[11.5px] sm:text-xs font-semibold cursor-pointer whitespace-nowrap ${
               subTab === 'inventory'
                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Package className="h-3.5 w-3.5" />
-            Kitchen Inventory ({lowStockItems.length} low)
+            <Package className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Stock ({lowStockItems.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setSubTab('desk')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3.5 py-1.5 text-[11.5px] sm:text-xs font-semibold cursor-pointer whitespace-nowrap ${
               subTab === 'desk'
                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <LifeBuoy className="h-3.5 w-3.5" />
-            Notices &amp; Support ({openTicketCount} open)
+            <LifeBuoy className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Desk ({openTicketCount})</span>
           </button>
         </div>
 
@@ -455,7 +455,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
           type="month"
           value={selectedMonth}
           onChange={(e) => e.target.value && onMonthChange(e.target.value)}
-          className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 font-mono text-xs text-slate-800 dark:text-slate-100"
+          className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 font-mono text-xs text-slate-800 dark:text-slate-100 w-full sm:w-auto"
         />
       </div>
 
@@ -976,53 +976,57 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
             <div className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
               <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Record Kitchen Expense</h3>
               <form onSubmit={handleAddExpense} className="mt-4 space-y-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Date</label>
-                  <input
-                    type="date"
-                    required
-                    value={expDate}
-                    onChange={(e) => setExpDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs text-slate-900 dark:text-slate-100"
-                  />
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Date</label>
+                    <input
+                      type="date"
+                      required
+                      value={expDate}
+                      onChange={(e) => setExpDate(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 font-mono text-xs text-slate-900 dark:text-slate-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Category</label>
+                    <select
+                      value={expCategory}
+                      onChange={(e) => setExpCategory(e.target.value as ExpenseCategory)}
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs text-slate-900 dark:text-slate-100"
+                    >
+                      <option value="GROCERIES">Groceries &amp; Staples</option>
+                      <option value="VEGETABLES">Vegetables &amp; Fruits</option>
+                      <option value="DAIRY">Dairy &amp; Paneer</option>
+                      <option value="FUEL_GAS">LPG / Cooking Fuel</option>
+                      <option value="STAFF">Cook &amp; Helper Wages</option>
+                      <option value="UTILITIES">Electricity / Water</option>
+                      <option value="OTHER">Other</option>
+                    </select>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Category</label>
-                  <select
-                    value={expCategory}
-                    onChange={(e) => setExpCategory(e.target.value as ExpenseCategory)}
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
-                  >
-                    <option value="GROCERIES">Groceries &amp; Staples</option>
-                    <option value="VEGETABLES">Vegetables &amp; Fruits</option>
-                    <option value="DAIRY">Dairy &amp; Paneer</option>
-                    <option value="FUEL_GAS">LPG / Cooking Fuel</option>
-                    <option value="STAFF">Cook &amp; Helper Wages</option>
-                    <option value="UTILITIES">Electricity / Water</option>
-                    <option value="OTHER">Other</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Description</label>
-                  <input
-                    type="text"
-                    required
-                    value={expDesc}
-                    onChange={(e) => setExpDesc(e.target.value)}
-                    placeholder="e.g., 50kg Rice + Toor Dal wholesale"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Amount (INR)</label>
-                  <input
-                    type="number"
-                    required
-                    min={1}
-                    value={expAmount}
-                    onChange={(e) => setExpAmount(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-sm text-slate-900 dark:text-slate-100"
-                  />
+                <div className="grid grid-cols-2 sm:grid-cols-1 gap-2.5">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Description</label>
+                    <input
+                      type="text"
+                      required
+                      value={expDesc}
+                      onChange={(e) => setExpDesc(e.target.value)}
+                      placeholder="e.g., 50kg Rice"
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Amount (INR)</label>
+                    <input
+                      type="number"
+                      required
+                      min={1}
+                      value={expAmount}
+                      onChange={(e) => setExpAmount(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs sm:text-sm text-slate-900 dark:text-slate-100"
+                    />
+                  </div>
                 </div>
                 <button
                   type="submit"

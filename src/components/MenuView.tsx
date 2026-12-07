@@ -524,33 +524,32 @@ export const MenuView: React.FC<MenuViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Strip */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="h-11 w-11 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-[#1B5E3A] dark:text-emerald-400 flex items-center justify-center shrink-0">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-[#1B5E3A] dark:text-emerald-400 flex items-center justify-center shrink-0">
             <Utensils className="h-5 w-5" />
           </div>
-          <div>
-            <p className="text-xs font-semibold text-[#1B5E3A] dark:text-emerald-400">Meals &amp; Menu</p>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <div className="min-w-0">
+            <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
               Menu &amp; Service Status
             </h1>
-            <p className="mt-0.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              Manage daily menu, update meal ON/OFF status, run special dish polls, and review member feedback.
+            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+              Update meal ON/OFF status, dish polls, and member ratings.
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-xs">
+        <div className="flex items-center justify-between sm:justify-end gap-2 w-full lg:w-auto">
+          <div className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-xs shrink-0">
             <button
               type="button"
               onClick={() => setSelectedDate(shiftDateStr(selectedDate, -1))}
-              className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="h-8 w-7 sm:w-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               aria-label="Previous day"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <div className="flex items-center gap-1.5 px-2">
+            <div className="flex items-center gap-1 px-1.5">
               <Calendar className="h-3.5 w-3.5 text-[#1B5E3A] dark:text-emerald-400 shrink-0" />
               <input
                 type="date"
@@ -562,7 +561,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
             <button
               type="button"
               onClick={() => setSelectedDate(shiftDateStr(selectedDate, 1))}
-              className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="h-8 w-7 sm:w-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               aria-label="Next day"
             >
               <ChevronRight className="h-4 w-4" />
@@ -576,10 +575,10 @@ export const MenuView: React.FC<MenuViewProps> = ({
                 editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 setTimeout(() => lunchTextareaRef.current?.focus(), 250);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B5E3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#14472B] shadow-sm whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1B5E3A] px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-[#14472B] shadow-sm whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              Add / Edit Menu
+              <span>Edit Menu</span>
             </button>
           )}
         </div>

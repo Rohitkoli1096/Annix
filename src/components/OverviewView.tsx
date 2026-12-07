@@ -555,12 +555,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         {/* Brand Thali Banner Card */}
         <div className="xl:col-span-5 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-gradient-to-r from-[#EEF8F2] via-[#E5F5EC] to-[#D6EFE1] dark:from-emerald-950/80 dark:via-slate-900 dark:to-emerald-900/40 px-3.5 py-2.5 flex items-center justify-between gap-3 overflow-hidden">
           <div className="space-y-0.5 min-w-0">
-            <p className="font-display text-sm sm:text-base font-extrabold text-[#1B5E3A] dark:text-emerald-300 leading-tight">
+            <p className="font-display text-sm sm:text-base font-extrabold text-[#1B5E3A] dark:text-emerald-300 leading-tight truncate">
               Better Meals, Better Tomorrow
             </p>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              {currentShiftIST === 'LUNCH' ? 'Lunch' : 'Dinner'} shift active ·{' '}
-              <span className="font-mono font-semibold">{totalParcelsToday}</span> tiffin parcel(s) today
+            <p className="text-[11.5px] sm:text-xs text-slate-600 dark:text-slate-300 truncate">
+              {currentShiftIST === 'LUNCH' ? 'Lunch' : 'Dinner'} active ·{' '}
+              <span className="font-mono font-semibold">{totalParcelsToday}</span> parcel(s) today
             </p>
           </div>
           {bannerImgOk ? (
@@ -568,29 +568,31 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               src={thaliImg}
               alt="Fresh Indian hostel mess thali"
               onError={() => setBannerImgOk(false)}
-              className="h-12 w-18 rounded-xl object-cover border border-white/70 dark:border-slate-700 shadow-sm shrink-0"
+              className="h-11 w-16 sm:h-12 sm:w-18 rounded-xl object-cover border border-white/70 dark:border-slate-700 shadow-sm shrink-0"
             />
           ) : (
-            <div className="h-12 w-16 rounded-xl bg-[#1B5E3A]/15 dark:bg-emerald-900/50 flex items-center justify-center shrink-0">
+            <div className="h-11 w-14 sm:h-12 sm:w-16 rounded-xl bg-[#1B5E3A]/15 dark:bg-emerald-900/50 flex items-center justify-center shrink-0">
               <Utensils className="h-5 w-5 text-[#1B5E3A] dark:text-emerald-300" />
             </div>
           )}
         </div>
       </div>
 
-      {/* Executive 5-Card KPI Row */}
+      {/* Executive 5-Card KPI Row — 2x2 + Compact Bar on Mobile, 5-Col on Desktop */}
       <section className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3">
-        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2 shadow-xs">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800 flex items-center justify-center text-[#1B5E3A] dark:text-emerald-400 shrink-0">
+        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 space-y-2 shadow-xs">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800 flex items-center justify-center text-[#1B5E3A] dark:text-emerald-400 shrink-0">
               <Users className="h-4 w-4" />
             </div>
-            <div>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('kpi.activeDiners')}</p>
-              <p className="font-mono text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+                {t('kpi.activeDiners')}
+              </p>
+              <p className="font-mono text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                 {seatStats.activeCount}
-                <span className="text-xs font-normal text-slate-400">
-                  {seatStats.subscriptionTier === 'FREE' ? ` / ${seatStats.freeSeatLimit}` : ''}
+                <span className="text-[11px] sm:text-xs font-normal text-slate-400">
+                  {seatStats.subscriptionTier === 'FREE' ? `/${seatStats.freeSeatLimit}` : ''}
                 </span>
               </p>
             </div>
@@ -599,22 +601,26 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div className="h-1.5 flex-1 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
               <div className="h-full rounded-full bg-[#1B5E3A]" style={{ width: `${capacityPct}%` }} />
             </div>
-            <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+            <span className="font-mono text-[10.5px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
               {capacityPct}%
             </span>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2 shadow-xs">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-orange-50 dark:bg-orange-950/50 border border-orange-200/70 dark:border-orange-800 flex items-center justify-center text-[#F96E2A] shrink-0">
+        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 space-y-2 shadow-xs">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-orange-50 dark:bg-orange-950/50 border border-orange-200/70 dark:border-orange-800 flex items-center justify-center text-[#F96E2A] shrink-0">
               <Utensils className="h-4 w-4" />
             </div>
-            <div>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('kpi.mealsServed')}</p>
-              <p className="font-mono text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+                {t('kpi.mealsServed')}
+              </p>
+              <p className="font-mono text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                 {analytics?.todayMealsServed ?? 0}
-                <span className="text-xs font-normal text-slate-400"> / {analytics?.todayMealsCapacity ?? 0}</span>
+                <span className="text-[11px] sm:text-xs font-normal text-slate-400">
+                  /{analytics?.todayMealsCapacity ?? 0}
+                </span>
               </p>
             </div>
           </div>
@@ -622,26 +628,28 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div className="h-1.5 flex-1 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
               <div className="h-full rounded-full bg-[#F96E2A]" style={{ width: `${mealsServedPct}%` }} />
             </div>
-            <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+            <span className="font-mono text-[10.5px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
               {mealsServedPct}%
             </span>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2 shadow-xs">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200/70 dark:border-sky-800 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 space-y-1.5 sm:space-y-2 shadow-xs">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200/70 dark:border-sky-800 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
               <Activity className="h-4 w-4" />
             </div>
-            <div>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('kpi.diningNow')}</p>
-              <p className="font-mono text-xl font-extrabold text-[#1B5E3A] dark:text-emerald-400 tabular-nums">
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+                {t('kpi.diningNow')}
+              </p>
+              <p className="font-mono text-lg sm:text-xl font-extrabold text-[#1B5E3A] dark:text-emerald-400 tabular-nums">
                 {(analytics?.currentlyDiningLunch ?? 0) + (analytics?.currentlyDiningDinner ?? 0)}
-                <span className="text-xs font-normal text-slate-500 dark:text-slate-400"> inside</span>
+                <span className="text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400"> in</span>
               </p>
             </div>
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums truncate">
+          <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums truncate">
             Out: L {analytics?.lunchCheckedOutToday ?? 0} · D {analytics?.dinnerCheckedOutToday ?? 0}
           </p>
         </div>
@@ -649,43 +657,47 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('billing')}
-          className="text-left rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2 shadow-xs hover:border-[#1B5E3A]/40 transition-colors cursor-pointer"
+          className="text-left rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 space-y-1.5 sm:space-y-2 shadow-xs hover:border-[#1B5E3A]/40 transition-colors cursor-pointer"
         >
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-violet-50 dark:bg-violet-950/60 border border-violet-200/70 dark:border-violet-800 flex items-center justify-center text-violet-600 dark:text-violet-400 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-violet-50 dark:bg-violet-950/60 border border-violet-200/70 dark:border-violet-800 flex items-center justify-center text-violet-600 dark:text-violet-400 shrink-0">
               <Wallet className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('kpi.monthlyCollected')}</p>
-              <p className="font-mono text-xl font-extrabold text-slate-900 dark:text-white tabular-nums truncate">
+              <p className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+                {t('kpi.monthlyCollected')}
+              </p>
+              <p className="font-mono text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tabular-nums truncate">
                 {formatINR(monthlyCollected)}
               </p>
             </div>
           </div>
-          <p className="text-[11px] text-[#F96E2A] font-semibold font-mono tabular-nums">
-            Outstanding: {formatINR(monthlyDue)} →
+          <p className="text-[10.5px] sm:text-[11px] text-[#F96E2A] font-semibold font-mono tabular-nums truncate">
+            Due: {formatINR(monthlyDue)} →
           </p>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate('attendance')}
-          className="text-left rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2 shadow-xs hover:border-[#1B5E3A]/40 transition-colors cursor-pointer col-span-2 lg:col-span-1"
+          className="text-left rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 shadow-xs hover:border-[#1B5E3A]/40 transition-colors cursor-pointer col-span-2 lg:col-span-1 flex items-center justify-between gap-3 lg:block lg:space-y-2"
         >
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-800 flex items-center justify-center text-teal-700 dark:text-teal-400 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-800 flex items-center justify-center text-teal-700 dark:text-teal-400 shrink-0">
               <Package className="h-4 w-4" />
             </div>
-            <div>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Accounts &amp; Parcels</p>
-              <p className="font-mono text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+                Accounts &amp; Parcels
+              </p>
+              <p className="font-mono text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                 {totalHeadcount}
-                <span className="text-xs font-normal text-slate-400"> · {totalParcelsToday} tiffin</span>
+                <span className="text-[11px] sm:text-xs font-normal text-slate-400"> · {totalParcelsToday} tiffin</span>
               </p>
             </div>
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-            {seatStats.staffCount} Staff · {analytics?.todayPendingParcels ?? 0} Pending Pack →
+          <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums whitespace-nowrap shrink-0">
+            {seatStats.staffCount} Staff · {analytics?.todayPendingParcels ?? 0} Pending →
           </p>
         </button>
       </section>
@@ -1175,24 +1187,26 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
                   {isAdmin && (
                     <button
                       type="button"
                       onClick={() => setShowPayQrModal(true)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                      className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap"
                     >
-                      <Upload className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
-                      Upload New QR
+                      <Upload className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+                      <span>Upload QR</span>
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={handleDownloadPaymentQr}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                    className={`min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap ${
+                      !isAdmin ? 'col-span-2 sm:col-span-1' : ''
+                    }`}
                   >
-                    <Download className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
-                    Download QR
+                    <Download className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+                    <span>Download QR</span>
                   </button>
                 </div>
               </div>
@@ -1221,10 +1235,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 </div>
               )}
 
-              <div className="min-w-0 flex-1 space-y-2.5 text-center sm:text-left">
+              <div className="min-w-0 flex-1 space-y-2.5 text-center sm:text-left w-full sm:w-auto">
                 <div>
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                    Daily Check-in QR · Version v{dailyQr?.version ?? messConfig.dailyQr.version}
+                    Daily Check-in QR · v{dailyQr?.version ?? messConfig.dailyQr.version}
                   </p>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                     Active Shift: <span className="font-semibold text-[#1B5E3A] dark:text-emerald-400">{currentShiftIST}</span> ·{' '}
@@ -1232,25 +1246,27 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
                   {isAdmin && (
                     <button
                       type="button"
                       disabled={rotatingQr}
                       onClick={() => void handleRotateDailyQr()}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-60 cursor-pointer"
+                      className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-60 cursor-pointer whitespace-nowrap"
                     >
-                      <QrCode className="h-3.5 w-3.5 text-[#1B5E3A] dark:text-emerald-400" />
-                      {rotatingQr ? 'Rotating...' : 'Generate New QR'}
+                      <QrCode className="h-3.5 w-3.5 text-[#1B5E3A] dark:text-emerald-400 shrink-0" />
+                      <span>{rotatingQr ? 'Rotating...' : 'New QR'}</span>
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => setShowPosterModal(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                    className={`min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap ${
+                      !isAdmin ? 'col-span-2 sm:col-span-1' : ''
+                    }`}
                   >
-                    <Printer className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
-                    Print Poster
+                    <Printer className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+                    <span>Print Poster</span>
                   </button>
                 </div>
               </div>
@@ -1318,67 +1334,69 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </section>
 
         {/* Quick Analytics Summary + Real 7-Day Kitchen Bar Chart */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 shadow-xs">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-4 shadow-xs">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
-              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                Quick Analytics Summary
+            <div className="flex items-center gap-2 min-w-0">
+              <BarChart3 className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400 shrink-0" />
+              <h2 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                Analytics Summary
               </h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('insights')}
-              className="text-xs font-semibold text-[#1B5E3A] dark:text-emerald-400 hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#1B5E3A] dark:text-emerald-400 hover:underline cursor-pointer whitespace-nowrap shrink-0"
             >
-              Inventory &amp; AI →
+              Inventory →
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
             <div className="rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 p-3 flex items-center gap-2.5">
-              <TrendingUp className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">Meals Served</p>
-                <p className="font-mono text-lg font-bold text-slate-900 dark:text-white tabular-nums">
+              <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Meals Served</p>
+                <p className="font-mono text-base sm:text-lg font-bold text-slate-900 dark:text-white tabular-nums">
                   {analytics?.todayMealsServed ?? 0}/{analytics?.todayMealsCapacity ?? 0}
                 </p>
               </div>
             </div>
 
             <div className="rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 p-3 flex items-center gap-2.5">
-              <TrendingDown className="h-5 w-5 text-[#F96E2A] shrink-0" />
-              <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">Absence Rate</p>
-                <p className="font-mono text-lg font-bold text-slate-900 dark:text-white tabular-nums">
+              <TrendingDown className="h-4 w-4 sm:h-5 sm:w-5 text-[#F96E2A] shrink-0" />
+              <div className="min-w-0">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Absence Rate</p>
+                <p className="font-mono text-base sm:text-lg font-bold text-slate-900 dark:text-white tabular-nums">
                   {analytics?.absenceRatePercent ?? 0}%
                 </p>
               </div>
             </div>
 
-            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 p-3">
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Expected Plates &amp; Tiffins</p>
-              <p className="font-mono text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">
-                L: {analytics?.todayLunchPlatesExpected ?? 0} · D: {analytics?.todayDinnerPlatesExpected ?? 0}
-              </p>
-              <p className="text-[10px] text-[#1B5E3A] dark:text-emerald-400 font-mono tabular-nums">
-                Parcels: L {analytics?.todayLunchParcels ?? 0} · D {analytics?.todayDinnerParcels ?? 0}
-              </p>
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 p-3 col-span-2 sm:col-span-1 flex items-center justify-between gap-2 sm:block">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Expected Plates</p>
+              <div className="text-right sm:text-left">
+                <p className="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-white tabular-nums sm:mt-0.5">
+                  L: {analytics?.todayLunchPlatesExpected ?? 0} · D: {analytics?.todayDinnerPlatesExpected ?? 0}
+                </p>
+                <p className="text-[10px] text-[#1B5E3A] dark:text-emerald-400 font-mono tabular-nums">
+                  Parcels: L {analytics?.todayLunchParcels ?? 0} · D {analytics?.todayDinnerParcels ?? 0}
+                </p>
+              </div>
             </div>
           </div>
 
           {/* Two-Time Shift Live Dining & Check-Out Telemetry */}
-          <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 px-3.5 py-2.5 text-xs">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 px-3 py-2.5 text-xs">
             <div>
-              <span className="text-slate-500 dark:text-slate-400">Lunch Hall Status</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">Lunch Hall</span>
               <p className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums mt-0.5">
-                Dining · {analytics?.currentlyDiningLunch ?? 0} in / {analytics?.lunchCheckedOutToday ?? 0} out
+                {analytics?.currentlyDiningLunch ?? 0} in / {analytics?.lunchCheckedOutToday ?? 0} out
               </p>
             </div>
             <div>
-              <span className="text-slate-500 dark:text-slate-400">Dinner Hall Status</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">Dinner Hall</span>
               <p className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums mt-0.5">
-                Dining · {analytics?.currentlyDiningDinner ?? 0} in / {analytics?.dinnerCheckedOutToday ?? 0} out
+                {analytics?.currentlyDiningDinner ?? 0} in / {analytics?.dinnerCheckedOutToday ?? 0} out
               </p>
             </div>
           </div>
@@ -1386,9 +1404,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           {/* 7-Day Kitchen Attendance SVG Chart */}
           {chartDays.length > 0 && (
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
-                <span>7-Day Attendance Trend</span>
-                <span className="font-mono">
+              <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mb-2">
+                <span className="whitespace-nowrap font-medium">7-Day Trend</span>
+                <span className="font-mono whitespace-nowrap tabular-nums">
                   Veg {analytics?.dietBreakdown.VEG ?? 0} · Non-Veg {analytics?.dietBreakdown.NON_VEG ?? 0} · Jain{' '}
                   {analytics?.dietBreakdown.JAIN ?? 0}
                 </span>
@@ -1460,11 +1478,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </button>
             </div>
 
-            <form onSubmit={handleQuickAddExpense} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <form onSubmit={handleQuickAddExpense} className="grid grid-cols-2 sm:grid-cols-12 gap-2">
               <select
                 value={quickExpCat}
                 onChange={(e) => setQuickExpCat(e.target.value as ExpenseCategory)}
-                className="sm:col-span-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs text-slate-900 dark:text-slate-100"
+                className="col-span-1 sm:col-span-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs text-slate-900 dark:text-slate-100"
               >
                 <option value="VEGETABLES">Vegetables</option>
                 <option value="GROCERIES">Groceries</option>
@@ -1474,29 +1492,29 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <option value="OTHER">Other</option>
               </select>
               <input
-                type="text"
-                required
-                value={quickExpDesc}
-                onChange={(e) => setQuickExpDesc(e.target.value)}
-                placeholder="Today's purchase (e.g. Milk 40L)"
-                className="sm:col-span-5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
-              />
-              <input
                 type="number"
                 required
                 min={1}
                 value={quickExpAmt}
                 onChange={(e) => setQuickExpAmt(e.target.value)}
                 placeholder="₹ Amt"
-                className="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 font-mono text-xs text-slate-900 dark:text-slate-100"
+                className="col-span-1 sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 font-mono text-xs text-slate-900 dark:text-slate-100"
+              />
+              <input
+                type="text"
+                required
+                value={quickExpDesc}
+                onChange={(e) => setQuickExpDesc(e.target.value)}
+                placeholder="Today's purchase (e.g. Milk 40L)"
+                className="col-span-2 sm:col-span-5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
               />
               <button
                 type="submit"
                 disabled={savingQuickExp}
-                className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-lg bg-[#1B5E3A] px-3 py-2 text-xs font-semibold text-white hover:bg-[#14472B] disabled:opacity-60 cursor-pointer"
+                className="col-span-2 sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-lg bg-[#1B5E3A] px-3 py-2 text-xs font-semibold text-white hover:bg-[#14472B] disabled:opacity-60 cursor-pointer whitespace-nowrap"
               >
                 <Plus className="h-3.5 w-3.5" />
-                {savingQuickExp ? '...' : 'Log'}
+                {savingQuickExp ? '...' : 'Log Expense'}
               </button>
             </form>
 

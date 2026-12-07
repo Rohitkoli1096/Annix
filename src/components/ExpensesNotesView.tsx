@@ -265,14 +265,14 @@ export const ExpensesNotesView: React.FC<ExpensesNotesViewProps> = ({
       <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-              Daily Mess Expenses &amp; Admin Note-Down Logbook
+            <h1 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Daily Expenses &amp; Admin Notes
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Track daily kitchen purchases, vendor payments, and keep operational notes in one workspace.
+              Track kitchen purchases, vendor payments, and operational notes.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
             <input
               type="month"
               value={selectedMonth}
@@ -317,12 +317,12 @@ export const ExpensesNotesView: React.FC<ExpensesNotesViewProps> = ({
                   ],
                 });
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-3 py-1.5 text-xs font-semibold text-[#1B5E3A] dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-3 py-1.5 text-xs font-semibold text-[#1B5E3A] dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 whitespace-nowrap cursor-pointer"
             >
-              <Download className="h-3.5 w-3.5" />
-              Export Expenses (.xlsx)
+              <Download className="h-3.5 w-3.5 shrink-0" />
+              <span>Export Excel</span>
               {messConfig.subscriptionPlanId === 'FREE' && (
-                <span className="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-white">PRO ₹99</span>
+                <span className="rounded bg-slate-900 px-1 py-0.5 text-[10px] font-bold text-white">PRO</span>
               )}
             </button>
           </div>
@@ -424,9 +424,9 @@ export const ExpensesNotesView: React.FC<ExpensesNotesViewProps> = ({
 
           <form
             onSubmit={handleAddExpense}
-            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 space-y-3"
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 sm:p-4 space-y-2.5 sm:space-y-3"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <div>
                 <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">
                   Expense Date
@@ -435,7 +435,7 @@ export const ExpensesNotesView: React.FC<ExpensesNotesViewProps> = ({
                   type="date"
                   value={expDate}
                   onChange={(e) => setExpDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs text-slate-900 dark:text-slate-100"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 font-mono text-xs text-slate-900 dark:text-slate-100"
                 />
               </div>
               <div>
@@ -445,7 +445,7 @@ export const ExpensesNotesView: React.FC<ExpensesNotesViewProps> = ({
                 <select
                   value={expCategory}
                   onChange={(e) => setExpCategory(e.target.value as ExpenseCategory)}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs text-slate-900 dark:text-slate-100"
                 >
                   {EXPENSE_CATEGORIES.map((c) => (
                     <option key={c.value} value={c.value}>
@@ -454,14 +454,14 @@ export const ExpensesNotesView: React.FC<ExpensesNotesViewProps> = ({
                   ))}
                 </select>
               </div>
-              <div>
+              <div className="col-span-2 sm:col-span-1">
                 <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">
                   Payment Mode
                 </label>
                 <select
                   value={expMode}
                   onChange={(e) => setExpMode(e.target.value as ExpensePaymentMode)}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs text-slate-900 dark:text-slate-100"
                 >
                   <option value="CASH">Cash</option>
                   <option value="UPI">UPI</option>
@@ -470,14 +470,14 @@ export const ExpensesNotesView: React.FC<ExpensesNotesViewProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="grid grid-cols-2 sm:flex gap-2.5">
               <input
                 type="text"
                 required
                 value={expDesc}
                 onChange={(e) => setExpDesc(e.target.value)}
-                placeholder="e.g., Morning vegetables, 50L milk, 2 LPG cylinders..."
-                className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
+                placeholder="e.g., Vegetables, milk, LPG..."
+                className="col-span-2 sm:flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
               />
               <input
                 type="number"
@@ -485,7 +485,7 @@ export const ExpensesNotesView: React.FC<ExpensesNotesViewProps> = ({
                 min={1}
                 value={expAmount}
                 onChange={(e) => setExpAmount(e.target.value)}
-                placeholder="Amount (INR)"
+                placeholder="₹ Amount"
                 className="w-full sm:w-32 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs text-slate-900 dark:text-slate-100"
               />
               <button

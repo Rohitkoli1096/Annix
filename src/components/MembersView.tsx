@@ -504,30 +504,30 @@ export const MembersView: React.FC<MembersViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Seat Tier Card */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <span>Subscription Plan</span>
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-4">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 truncate">
+              <span className="shrink-0">Plan</span>
               <span aria-hidden="true">·</span>
-              <span className="font-semibold text-slate-900 dark:text-white">
+              <span className="font-semibold text-slate-900 dark:text-white truncate">
                 {seatStats.subscriptionPlanId === 'ENTERPRISE'
-                  ? 'Campus Scale · ₹299/mo (Unlimited Seats & Automation)'
+                  ? 'Campus Scale · ₹299/mo'
                   : seatStats.subscriptionPlanId === 'PRO'
-                    ? 'Annix Pro · ₹99/mo (Unlimited Seats & Staff)'
-                    : 'Community Starter · Free (30 Seats · 2 Staff)'}
+                    ? 'Annix Pro · ₹99/mo'
+                    : 'Free Starter · 30 Seats'}
               </span>
             </div>
-            <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white tabular-nums">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white tabular-nums">
               {seatStats.activeCount}
-              {seatStats.subscriptionTier === 'FREE' ? ` / ${seatStats.freeSeatLimit}` : ''} Active Member Seats
+              {seatStats.subscriptionTier === 'FREE' ? ` / ${seatStats.freeSeatLimit}` : ''} Active Seats
             </h2>
             {seatStats.subscriptionTier === 'FREE' && (
               <div className="w-full max-w-md pt-1">
-                <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                   <div
                     className={`h-full transition-all ${
-                      seatStats.atLimit ? 'bg-rose-600' : seatStats.nearLimit ? 'bg-orange-500' : 'bg-teal-600'
+                      seatStats.atLimit ? 'bg-rose-600' : seatStats.nearLimit ? 'bg-orange-500' : 'bg-[#1B5E3A]'
                     }`}
                     style={{ width: `${pct}%` }}
                   />
@@ -536,29 +536,33 @@ export const MembersView: React.FC<MembersViewProps> = ({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {isAdmin && seatStats.subscriptionTier === 'FREE' && (
-              <button
-                type="button"
-                disabled={upgrading}
-                onClick={() => (onNavigateSubscription ? onNavigateSubscription() : void handleUpgradePro())}
-                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-800 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-60 cursor-pointer"
-              >
-                <ArrowUpRight className="h-3.5 w-3.5" />
-                {upgrading ? 'Opening Razorpay...' : `Upgrade Plan (${formatINR(messConfig.proPlanPriceInr)}/mo)`}
-              </button>
-            )}
-            {isAdmin && (
+          {isAdmin && (
+            <div
+              className={`grid gap-2 w-full sm:w-auto sm:flex sm:items-center shrink-0 ${
+                seatStats.subscriptionTier === 'FREE' ? 'grid-cols-2' : 'grid-cols-1'
+              }`}
+            >
+              {seatStats.subscriptionTier === 'FREE' && (
+                <button
+                  type="button"
+                  disabled={upgrading}
+                  onClick={() => (onNavigateSubscription ? onNavigateSubscription() : void handleUpgradePro())}
+                  className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 px-3 sm:px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                >
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                  <span>{upgrading ? 'Opening...' : `Upgrade ${formatINR(messConfig.proPlanPriceInr)}/mo`}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={openAddModal}
-                className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+                className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1B5E3A] px-3 sm:px-4 py-2 text-xs font-semibold text-white hover:bg-[#14472B] cursor-pointer whitespace-nowrap"
               >
-                <Plus className="h-4 w-4" />
-                Add Member / Staff
+                <Plus className="h-4 w-4 shrink-0" />
+                <span>Add Member</span>
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {seatStats.nearLimit && seatStats.subscriptionTier === 'FREE' && (
@@ -597,14 +601,14 @@ export const MembersView: React.FC<MembersViewProps> = ({
 
       {/* Directory */}
       <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900">
-          <div className="inline-flex flex-wrap rounded-lg bg-[#F7FAF8] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-slate-900">
+          <div className="grid grid-cols-3 sm:inline-flex gap-1 rounded-xl bg-[#F7FAF8] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1 w-full lg:w-auto">
             {(['ACTIVE', 'ARCHIVED', 'RESIGNED', 'REMOVED', 'STAFF', 'ALL'] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setFilter(tab)}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`rounded-lg px-2 sm:px-3 py-1.5 text-[11.5px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap text-center ${
                   filter === tab
                     ? 'bg-[#1B5E3A] text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -625,15 +629,15 @@ export const MembersView: React.FC<MembersViewProps> = ({
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <div className="relative flex-1 sm:w-64">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+            <div className="relative flex-1 sm:w-60">
               <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, Pass ID, room..."
-                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F7FAF8] dark:bg-slate-800 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-[#1B5E3A] focus:outline-none"
+                className="w-full min-h-[38px] rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F7FAF8] dark:bg-slate-800 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-[#1B5E3A] focus:outline-none"
               />
             </div>
             <button
@@ -730,12 +734,12 @@ export const MembersView: React.FC<MembersViewProps> = ({
                   ],
                 });
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-3 py-2 text-xs font-semibold text-[#1B5E3A] dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 cursor-pointer whitespace-nowrap"
+              className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-3 py-2 text-xs font-semibold text-[#1B5E3A] dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Download className="h-3.5 w-3.5" />
-              Export Excel (.xlsx)
+              <Download className="h-3.5 w-3.5 shrink-0" />
+              <span>Export Excel</span>
               {seatStats.subscriptionPlanId === 'FREE' && (
-                <span className="rounded bg-slate-900/90 px-1.5 py-0.5 text-[10px] font-bold text-white">PRO ₹99</span>
+                <span className="rounded bg-slate-900/90 px-1.5 py-0.5 text-[10px] font-bold text-white">PRO</span>
               )}
             </button>
           </div>
@@ -849,7 +853,7 @@ export const MembersView: React.FC<MembersViewProps> = ({
                     <th className="py-2.5 px-4 font-semibold min-w-[110px]">Room</th>
                     <th className="py-2.5 px-4 font-semibold text-right min-w-[120px]">Monthly Fee</th>
                     <th className="py-2.5 px-4 font-semibold min-w-[110px]">Status</th>
-                    {isAdmin && <th className="py-2.5 px-4 text-right font-semibold min-w-[220px]">Action</th>}
+                    {isAdmin && <th className="py-2.5 px-4 text-right font-semibold min-w-[130px]">Actions</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -879,25 +883,19 @@ export const MembersView: React.FC<MembersViewProps> = ({
                           </span>
                         ) : (
                           <div className="space-y-0.5">
-                            <span className="block font-medium text-slate-800 dark:text-slate-200">
+                            <span className="block font-semibold text-slate-900 dark:text-white">
                               {m.dietaryPreference}
                             </span>
-                            <span
-                              className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
-                                m.mealPlanType === 'LUNCH_ONLY'
-                                  ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
-                                  : m.mealPlanType === 'DINNER_ONLY'
-                                    ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
-                                    : 'bg-emerald-50 dark:bg-emerald-950/60 text-[#1B5E3A] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
-                              }`}
-                            >
+                            <span className="block text-[11px] text-slate-500 dark:text-slate-400">
                               {formatMealPlanLabel(m.mealPlanType)}
                             </span>
                           </div>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-600 dark:text-slate-300">{m.roomOrHostel || '—'}</td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                      <td className="py-3 px-4 text-xs text-slate-600 dark:text-slate-300 font-mono">
+                        {m.roomOrHostel || '—'}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
                         {m.role === 'MEMBER' ? formatINR(m.monthlyBaseFee) : '—'}
                       </td>
                       <td className="py-3 px-4">
@@ -915,7 +913,7 @@ export const MembersView: React.FC<MembersViewProps> = ({
                           </span>
                           {m.status === 'RESIGNED' && (
                             <p className="text-[10.5px] text-slate-500 dark:text-slate-400">
-                              {m.resignedToMessName ? `Moved to ${m.resignedToMessName}` : 'Transferred via Email OTP'}
+                              {m.resignedToMessName ? `Moved to ${m.resignedToMessName}` : 'Transferred'}
                             </p>
                           )}
                         </div>
@@ -924,31 +922,34 @@ export const MembersView: React.FC<MembersViewProps> = ({
                         <td className="py-3 px-4 text-right">
                           <div className="inline-flex items-center justify-end gap-1.5">
                             {m.status === 'RESIGNED' ? (
-                              <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                                <Lock className="h-3 w-3" /> Read-Only
+                              <span
+                                title="Transferred via Email OTP (Read-Only)"
+                                className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-2 text-[11px] font-medium text-slate-500 dark:text-slate-400"
+                              >
+                                <Lock className="h-3 w-3" /> Locked
                               </span>
                             ) : (
                               <>
                                 <button
                                   type="button"
                                   onClick={() => openEditModal(m)}
-                                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                  title="Edit member details"
+                                  aria-label={`Edit ${m.name}`}
+                                  className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 hover:text-[#1B5E3A] hover:border-emerald-200 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                                 >
-                                  <Pencil className="h-3.5 w-3.5" /> Edit
+                                  <Pencil className="h-3.5 w-3.5" />
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => void handleToggleArchive(m)}
-                                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                  title={m.status === 'ACTIVE' ? 'Archive member' : 'Reactivate member'}
+                                  aria-label={m.status === 'ACTIVE' ? `Archive ${m.name}` : `Reactivate ${m.name}`}
+                                  className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                                 >
                                   {m.status === 'ACTIVE' ? (
-                                    <>
-                                      <UserMinus className="h-3.5 w-3.5" /> Archive
-                                    </>
+                                    <UserMinus className="h-3.5 w-3.5" />
                                   ) : (
-                                    <>
-                                      <ArchiveRestore className="h-3.5 w-3.5" /> Reactivate
-                                    </>
+                                    <ArchiveRestore className="h-3.5 w-3.5" />
                                   )}
                                 </button>
                               </>
@@ -956,10 +957,11 @@ export const MembersView: React.FC<MembersViewProps> = ({
                             <button
                               type="button"
                               onClick={() => openRemoveModal(m)}
-                              title="Delete from mess & database (keep history in Removed Members)"
-                              className="inline-flex items-center gap-1 rounded-md border border-rose-200 dark:border-rose-900/60 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                              title="Delete from mess & preserve history"
+                              aria-label={`Delete ${m.name}`}
+                              className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer transition-colors"
                             >
-                              <Trash2 className="h-3.5 w-3.5" /> Delete
+                              <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         </td>

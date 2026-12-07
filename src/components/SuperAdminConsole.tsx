@@ -1023,53 +1023,53 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                 <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
                   <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-5 space-y-1.5 sm:space-y-2">
                     <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-                      <span className="font-semibold truncate">Registered Messes</span>
+                      <span className="font-semibold truncate">Messes</span>
                       <Building2 className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400 shrink-0" />
                     </div>
                     <p className="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                       {totals.totalMesses}
                     </p>
-                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                      {totals.activeMesses} active · {totals.suspendedMesses} suspended · {totals.proOrCampusMesses} paid
+                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-snug truncate">
+                      {totals.activeMesses} active · {totals.proOrCampusMesses} paid
                     </p>
                   </div>
 
                   <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-5 space-y-1.5 sm:space-y-2">
                     <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-                      <span className="font-semibold truncate">Aggregate Seat Volume</span>
+                      <span className="font-semibold truncate">Active Seats</span>
                       <Users className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400 shrink-0" />
                     </div>
                     <p className="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                       {totals.totalActiveMembers}
                     </p>
-                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                      {totals.totalAdmins} admins · {totals.totalStaff} staff · {totals.totalRemovedMembers ?? 0} removed
+                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-snug truncate">
+                      {totals.totalAdmins} admins · {totals.totalStaff} staff
                     </p>
                   </div>
 
                   <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-5 space-y-1.5 sm:space-y-2">
                     <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-                      <span className="font-semibold truncate">Platform Fee Aggregate</span>
+                      <span className="font-semibold truncate">Collected</span>
                       <CreditCard className="h-4 w-4 text-[#F96E2A] shrink-0" />
                     </div>
                     <p className="font-mono text-xl sm:text-2xl font-extrabold text-[#1B5E3A] dark:text-emerald-400 tabular-nums truncate">
                       {formatINR(totals.totalMonthlyCollectedInr)}
                     </p>
-                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 tabular-nums leading-snug">
-                      {formatINR(totals.totalPendingDuesInr)} dues · {formatINR(totals.totalMonthlyExpensesInr)} kitchen spend
+                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 tabular-nums leading-snug truncate">
+                      Dues: {formatINR(totals.totalPendingDuesInr)}
                     </p>
                   </div>
 
                   <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-5 space-y-1.5 sm:space-y-2">
                     <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-                      <span className="font-semibold truncate">Daily Meals &amp; Orders</span>
+                      <span className="font-semibold truncate">Meals Today</span>
                       <Utensils className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400 shrink-0" />
                     </div>
                     <p className="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                       {totals.todayMealsServed}
                     </p>
-                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                      {actionCount} platform queue item(s) · {totals.pendingSubOrders} plan review(s)
+                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-snug truncate">
+                      {actionCount} queue · {totals.pendingSubOrders} plan review(s)
                     </p>
                   </div>
                 </section>
@@ -1179,49 +1179,46 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                          <div className="flex items-center gap-1.5">
+                        <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                          <div className="flex items-center gap-1.5 min-w-0">
                             <button
                               type="button"
                               onClick={() => void openInspectMess(m.id)}
                               className="min-h-[34px] inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 px-2.5 text-xs font-semibold text-[#1B5E3A] dark:text-emerald-300 hover:bg-emerald-100/80 dark:hover:bg-emerald-950/60 cursor-pointer whitespace-nowrap"
                             >
-                              <Eye className="h-3.5 w-3.5" />
-                              Inspect
+                              <Eye className="h-3.5 w-3.5 shrink-0" />
+                              <span>Inspect</span>
                             </button>
+                            <button
+                              type="button"
+                              onClick={() => openEditMess(m)}
+                              className="min-h-[34px] inline-flex items-center gap-1 rounded-lg bg-[#1B5E3A] px-2.5 text-xs font-bold text-white hover:bg-[#14472B] cursor-pointer whitespace-nowrap"
+                            >
+                              <Edit3 className="h-3.5 w-3.5 shrink-0" />
+                              <span>Plan</span>
+                            </button>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               type="button"
                               disabled={busyKey === `mess-status-${m.id}`}
                               onClick={() => void handleQuickMessStatus(m)}
-                              className="min-h-[34px] inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                              title={m.status === 'ACTIVE' ? 'Suspend mess' : 'Activate mess'}
+                              aria-label={m.status === 'ACTIVE' ? 'Suspend mess' : 'Activate mess'}
+                              className="h-[34px] w-[34px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                             >
                               {m.status === 'ACTIVE' ? (
-                                <>
-                                  <PauseCircle className="h-3.5 w-3.5 text-amber-600" />
-                                  Suspend
-                                </>
+                                <PauseCircle className="h-3.5 w-3.5 text-amber-600" />
                               ) : (
-                                <>
-                                  <PlayCircle className="h-3.5 w-3.5 text-[#1B5E3A]" />
-                                  Activate
-                                </>
+                                <PlayCircle className="h-3.5 w-3.5 text-[#1B5E3A]" />
                               )}
-                            </button>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => openEditMess(m)}
-                              className="min-h-[34px] inline-flex items-center gap-1 rounded-lg bg-[#1B5E3A] px-3 text-xs font-bold text-white hover:bg-[#14472B] cursor-pointer whitespace-nowrap"
-                            >
-                              <Edit3 className="h-3.5 w-3.5" />
-                              <span>Plan</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteMess(m)}
                               title="Delete mess workspace & all database records"
-                              className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                              aria-label="Delete mess workspace"
+                              className="h-[34px] w-[34px] flex items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -1237,24 +1234,24 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
             {/* ALL MESSES TAB */}
             {activeTab === 'messes' && (
               <div className="space-y-4">
-                <div className="md:hidden space-y-3">
+                <div className="md:hidden space-y-2.5">
                   <div className="relative">
                     <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
                     <input
                       type="text"
                       value={messQuery}
                       onChange={(e) => setMessQuery(e.target.value)}
-                      placeholder="Search by mess name, ID, admin name or email..."
+                      placeholder="Search mess name, ID, or admin..."
                       className="w-full min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-3 text-xs text-slate-900 dark:text-white"
                     />
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="grid grid-cols-3 gap-1.5">
                     {(['ALL', 'ACTIVE', 'SUSPENDED', 'FREE', 'PRO', 'ENTERPRISE'] as const).map((f) => (
                       <button
                         key={f}
                         type="button"
                         onClick={() => setMessFilter(f)}
-                        className={`min-h-[34px] rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`min-h-[34px] rounded-lg px-2 text-[11px] font-semibold text-center transition-colors cursor-pointer whitespace-nowrap ${
                           messFilter === f
                             ? 'bg-[#1B5E3A] text-white'
                             : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
@@ -1456,24 +1453,28 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => void openInspectMess(m.id)}
-                                    className="min-h-[30px] inline-flex items-center gap-1 rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 px-2.5 text-[11px] font-bold text-[#1B5E3A] dark:text-emerald-300 hover:bg-emerald-100/80 cursor-pointer whitespace-nowrap"
+                                    title="Inspect mess workspace details"
+                                    aria-label="Inspect mess workspace details"
+                                    className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 text-[#1B5E3A] dark:text-emerald-300 hover:bg-emerald-100/80 cursor-pointer"
                                   >
-                                    <Eye className="h-3 w-3" />
-                                    Details
+                                    <Eye className="h-3.5 w-3.5" />
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => openEditMess(m)}
-                                    className="min-h-[30px] rounded-lg bg-[#1B5E3A] px-2.5 text-[11px] font-bold text-white hover:bg-[#14472B] cursor-pointer whitespace-nowrap"
+                                    title="Edit mess plan & settings"
+                                    aria-label="Edit mess plan & settings"
+                                    className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
                                   >
-                                    Edit Plan
+                                    <Edit3 className="h-3.5 w-3.5" />
                                   </button>
                                   <button
                                     type="button"
                                     disabled={busyKey === `mess-status-${m.id}`}
                                     onClick={() => void handleQuickMessStatus(m)}
                                     title={m.status === 'ACTIVE' ? 'Suspend mess' : 'Reactivate mess'}
-                                    className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                                    aria-label={m.status === 'ACTIVE' ? 'Suspend mess' : 'Reactivate mess'}
+                                    className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                                   >
                                     {m.status === 'ACTIVE' ? (
                                       <PauseCircle className="h-3.5 w-3.5 text-amber-600" />
@@ -1485,7 +1486,8 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                                     type="button"
                                     onClick={() => setConfirmDeleteMess(m)}
                                     title="Delete mess workspace & all database records"
-                                    className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                                    aria-label="Delete mess workspace"
+                                    className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
@@ -1571,14 +1573,14 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                         Mess Members, Staff &amp; Admins ({filteredUsers.length})
                       </h2>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
-                        View and filter accounts across any registered mess workspace, or open a mess&apos;s full details drawer.
+                        Filter accounts across any registered mess workspace.
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex items-center gap-2 w-full lg:w-auto">
                       <select
                         value={userMessFilter}
                         onChange={(e) => setUserMessFilter(e.target.value)}
-                        className="min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs text-slate-900 dark:text-white"
+                        className="min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs text-slate-900 dark:text-white w-full lg:w-44"
                       >
                         <option value="ALL">All Messes ({data.messes.length})</option>
                         {data.messes.map((m) => (
@@ -1587,13 +1589,13 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                           </option>
                         ))}
                       </select>
-                      <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5">
+                      <div className="grid grid-cols-4 sm:inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5 w-full lg:w-auto">
                         {(['ALL', 'ADMIN', 'MEMBER', 'STAFF'] as const).map((r) => (
                           <button
                             key={r}
                             type="button"
                             onClick={() => setUserRoleFilter(r)}
-                            className={`min-h-[32px] rounded-lg px-2.5 text-[11px] font-semibold cursor-pointer ${
+                            className={`min-h-[32px] rounded-lg px-2 text-[11px] font-semibold text-center whitespace-nowrap cursor-pointer ${
                               userRoleFilter === r
                                 ? 'bg-[#1B5E3A] text-white'
                                 : 'text-slate-600 dark:text-slate-300'
@@ -1603,7 +1605,7 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                           </button>
                         ))}
                       </div>
-                      <div className="relative w-full sm:w-64">
+                      <div className="relative sm:col-span-2 lg:w-56">
                         <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
                         <input
                           type="text"
@@ -1751,9 +1753,11 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                                     <button
                                       type="button"
                                       onClick={() => openEditUser(entry)}
-                                      className="min-h-[30px] rounded-lg border border-slate-200 dark:border-slate-700 px-3 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                                      title="Edit user or reset password"
+                                      aria-label="Edit user or reset password"
+                                      className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
                                     >
-                                      Edit / Reset
+                                      <Edit3 className="h-3.5 w-3.5" />
                                     </button>
                                     {entry.user.role !== 'ADMIN' && (
                                       <button
@@ -1767,7 +1771,8 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                                           setRemoveMemberReason('');
                                         }}
                                         title="Delete user from mess & database (keep history in Removed list)"
-                                        className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                                        aria-label="Delete user"
+                                        className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
                                       >
                                         <Trash2 className="h-3.5 w-3.5" />
                                       </button>
@@ -1807,7 +1812,68 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="annix-table-scroll">
+                  {/* Mobile Subscription Order Cards */}
+                  <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+                    {data.subscriptionOrders.length === 0 ? (
+                      <p className="py-8 text-center text-xs text-slate-500">No subscription orders recorded yet.</p>
+                    ) : (
+                      data.subscriptionOrders.map((ord) => (
+                        <div key={ord.id} className="p-4 space-y-2.5 text-xs">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-900 dark:text-white truncate">{ord.messName}</p>
+                              <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                {ord.receiptNumber} · {ord.planName} ({ord.billingCycle})
+                              </p>
+                            </div>
+                            <span
+                              className={`text-[11px] font-bold shrink-0 ${
+                                ord.status === 'ACTIVE'
+                                  ? 'text-[#1B5E3A] dark:text-emerald-400'
+                                  : ord.status === 'PENDING_VERIFICATION'
+                                    ? 'text-[#F96E2A]'
+                                    : 'text-rose-600'
+                              }`}
+                            >
+                              {ord.status === 'PENDING_VERIFICATION' ? 'PENDING' : ord.status}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 rounded-xl bg-[#F7FAF8] dark:bg-slate-800/70 px-3 py-2 font-mono text-[11px]">
+                            <span className="truncate text-slate-600 dark:text-slate-300">
+                              {ord.method} {ord.utrOrRef ? `· ${ord.utrOrRef}` : ''}
+                            </span>
+                            <span className="font-bold text-slate-900 dark:text-white shrink-0 tabular-nums">
+                              {formatINR(ord.totalAmountInr)}
+                            </span>
+                          </div>
+                          {ord.status === 'PENDING_VERIFICATION' && (
+                            <div className="grid grid-cols-2 gap-2 pt-0.5">
+                              <button
+                                type="button"
+                                disabled={busyKey === `sub-${ord.id}`}
+                                onClick={() => void handleVerifySubOrder(ord.messId, ord.id, 'APPROVE')}
+                                className="min-h-[36px] inline-flex items-center justify-center gap-1 rounded-xl bg-[#1B5E3A] text-xs font-bold text-white cursor-pointer"
+                              >
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                Approve
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busyKey === `sub-${ord.id}`}
+                                onClick={() => void handleVerifySubOrder(ord.messId, ord.id, 'REJECT')}
+                                className="min-h-[36px] inline-flex items-center justify-center gap-1 rounded-xl border border-rose-200 dark:border-rose-900/60 text-xs font-bold text-rose-600 cursor-pointer"
+                              >
+                                <XCircle className="h-3.5 w-3.5" />
+                                Reject
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  <div className="hidden md:block annix-table-scroll">
                     <table className="annix-excel-table text-left text-xs">
                       <thead>
                         <tr className="text-slate-600 dark:text-slate-300">
@@ -2002,7 +2068,7 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => {
@@ -2010,18 +2076,18 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                         setProfPhone(user.phone || '');
                         setShowProfileModal(true);
                       }}
-                      className="flex-1 sm:flex-none min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 text-xs font-semibold cursor-pointer"
+                      className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 px-3 text-xs font-semibold whitespace-nowrap cursor-pointer"
                     >
-                      <KeyRound className="h-3.5 w-3.5 text-[#1B5E3A]" />
-                      Edit Profile &amp; Password
+                      <KeyRound className="h-3.5 w-3.5 text-[#1B5E3A] shrink-0" />
+                      <span>Edit Profile</span>
                     </button>
                     <button
                       type="button"
                       onClick={onSignOut}
-                      className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 px-3.5 text-xs font-semibold text-rose-700 dark:text-rose-300 cursor-pointer"
+                      className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 px-3 text-xs font-semibold text-rose-700 dark:text-rose-300 whitespace-nowrap cursor-pointer"
                     >
-                      <LogOut className="h-3.5 w-3.5" />
-                      Sign Out
+                      <LogOut className="h-3.5 w-3.5 shrink-0" />
+                      <span>Sign Out</span>
                     </button>
                   </div>
                 </section>
@@ -2225,7 +2291,7 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`relative min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors cursor-pointer ${
+                className={`relative min-h-[46px] px-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium tracking-tight transition-colors cursor-pointer ${
                   active ? 'text-[#1B5E3A] dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
@@ -2243,7 +2309,7 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                     </span>
                   ) : null}
                 </span>
-                <span className="truncate max-w-[64px]">{item.label}</span>
+                <span className="leading-none whitespace-nowrap">{item.label}</span>
               </button>
             );
           })}
@@ -2284,7 +2350,7 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                   className="w-full min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3"
                 />
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Admin Full Name</label>
                   <input

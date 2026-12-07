@@ -514,18 +514,18 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
               </div>
             </form>
 
-            <div className="pt-1 border-t border-slate-100 dark:border-slate-800 space-y-3">
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  Pass · Tiffin Parcel · Receipt · Invoice QR
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                  Pass · Parcel · Receipt QR
                 </span>
                 <button
                   type="button"
                   onClick={() => setCounterScannerOpen((prev) => !prev)}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-[#1B5E3A] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#14472B] cursor-pointer"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl bg-[#1B5E3A] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#14472B] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Camera className="h-3.5 w-3.5" />
-                  {counterScannerOpen ? 'Close Live Scanner' : 'Open Live Counter Scanner'}
+                  {counterScannerOpen ? 'Close Scanner' : 'Live Scanner'}
                 </button>
               </div>
 
@@ -583,32 +583,32 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
                   </h2>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setShowPoster(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap cursor-pointer"
                   >
-                    <Printer className="h-3.5 w-3.5" /> Poster
+                    <Printer className="h-3.5 w-3.5 shrink-0" /> Poster
                   </button>
                   {user.role === 'ADMIN' && (
                     <button
                       type="button"
                       disabled={rotating}
                       onClick={() => void handleRotateQr('ALL')}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-[#1B5E3A] px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-[#14472B] cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 dark:bg-[#1B5E3A] px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-[#14472B] whitespace-nowrap cursor-pointer"
                     >
-                      <RefreshCw className={`h-3.5 w-3.5 ${rotating ? 'animate-spin' : ''}`} />
-                      Rotate QR
+                      <RefreshCw className={`h-3.5 w-3.5 shrink-0 ${rotating ? 'animate-spin' : ''}`} />
+                      <span>Rotate QR</span>
                       {messConfig.subscriptionPlanId === 'FREE' && (
-                        <span className="rounded bg-white/20 px-1 py-0.5 text-[10px] font-bold text-white">PRO ₹99</span>
+                        <span className="rounded bg-white/20 px-1 py-0.5 text-[10px] font-bold text-white">PRO</span>
                       )}
                     </button>
                   )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 {[
                   {
                     label: 'Lunch QR',
@@ -625,22 +625,21 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
                 ].map((qr) => (
                   <div
                     key={qr.label}
-                    className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 p-3 flex items-center gap-3"
+                    className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 p-2.5 sm:p-3 flex flex-col sm:flex-row items-center text-center sm:text-left gap-2.5 sm:gap-3"
                   >
                     <img
                       src={qr.dataUrl}
                       alt={qr.label}
-                      className="h-24 w-24 rounded-lg border border-slate-200 bg-white p-1 shrink-0"
+                      className="h-20 w-20 sm:h-24 sm:w-24 rounded-lg border border-slate-200 bg-white p-1 shrink-0"
                     />
-                    <div className="min-w-0">
+                    <div className="min-w-0 w-full">
                       <p className="font-display text-xs font-bold text-slate-900 dark:text-white">{qr.label}</p>
                       <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                        Status:{' '}
                         <strong className={qr.status === 'ON' ? 'text-teal-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}>
                           {qr.status}
                         </strong>
                       </p>
-                      <p className="mt-1 font-mono text-[11px] text-slate-700 dark:text-slate-300 break-all select-all">
+                      <p className="mt-1 font-mono text-[10px] sm:text-[11px] text-slate-700 dark:text-slate-300 truncate select-all">
                         {qr.token}
                       </p>
                     </div>
@@ -670,13 +669,13 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
               </div>
             </div>
 
-            <div className="inline-flex flex-wrap gap-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-1 text-xs font-semibold">
+            <div className="grid grid-cols-2 sm:inline-flex gap-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-1 text-xs font-semibold w-full sm:w-auto">
               {(['ALL', 'REQUESTED', 'PACKED', 'PICKED_UP'] as const).map((st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setParcelFilter(st)}
-                  className={`rounded-lg px-2.5 py-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`rounded-lg px-2.5 py-1.5 text-center transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     parcelFilter === st
                       ? 'bg-[#1B5E3A] text-white'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -851,37 +850,37 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
           </div>
 
           {isAdminOrStaff && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-2 w-full md:w-auto">
               <input
                 type="date"
                 value={selectedDate}
                 onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
-                className="rounded-xl border border-slate-300 dark:border-slate-700 bg-[#F7FAF8] dark:bg-slate-800 px-3 py-2 font-mono text-xs text-slate-800 dark:text-slate-100"
+                className="col-span-2 sm:col-span-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-[#F7FAF8] dark:bg-slate-800 px-3 py-2 font-mono text-xs text-slate-800 dark:text-slate-100"
               />
               <button
                 type="button"
                 disabled={bulkBusy === 'LUNCH'}
                 onClick={() => void handleBulkCheckOut('LUNCH')}
-                className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                className="inline-flex items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap cursor-pointer"
               >
-                {bulkBusy === 'LUNCH' ? 'Closing...' : 'Bulk Out Lunch'}
+                {bulkBusy === 'LUNCH' ? 'Closing...' : 'Out Lunch'}
               </button>
               <button
                 type="button"
                 disabled={bulkBusy === 'DINNER'}
                 onClick={() => void handleBulkCheckOut('DINNER')}
-                className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                className="inline-flex items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap cursor-pointer"
               >
-                {bulkBusy === 'DINNER' ? 'Closing...' : 'Bulk Out Dinner'}
+                {bulkBusy === 'DINNER' ? 'Closing...' : 'Out Dinner'}
               </button>
               <button
                 type="button"
                 disabled={eodRunning}
                 onClick={() => void handleRunEod()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap cursor-pointer"
               >
-                <Clock className="h-3.5 w-3.5" />
-                {eodRunning ? 'Running EOD...' : 'Run EOD Auto-Absent'}
+                <Clock className="h-3.5 w-3.5 shrink-0" />
+                <span>{eodRunning ? 'Running...' : 'EOD Absent'}</span>
               </button>
               <button
                 type="button"
@@ -936,12 +935,12 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
                     ],
                   });
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#1B5E3A] hover:bg-emerald-100 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#1B5E3A] hover:bg-emerald-100 whitespace-nowrap cursor-pointer"
               >
-                <Download className="h-3.5 w-3.5" />
-                Export Excel (.xlsx)
+                <Download className="h-3.5 w-3.5 shrink-0" />
+                <span>Export Excel</span>
                 {messConfig.subscriptionPlanId === 'FREE' && (
-                  <span className="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-white">PRO ₹99</span>
+                  <span className="rounded bg-slate-900 px-1 py-0.5 text-[10px] font-bold text-white">PRO</span>
                 )}
               </button>
             </div>

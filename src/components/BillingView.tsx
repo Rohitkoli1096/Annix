@@ -486,37 +486,40 @@ export const BillingView: React.FC<BillingViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <label className="text-xs font-medium text-slate-600 dark:text-slate-300">Billing Month</label>
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-center justify-between sm:justify-start gap-2.5 shrink-0">
+          <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">
+            Billing Month
+          </label>
           <input
             type="month"
             value={selectedMonth}
             onChange={(e) => e.target.value && onMonthChange(e.target.value)}
-            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100 shrink-0"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-nowrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
               setVerifiedReceiptBanner(null);
               setVerifyScannerOpen((prev) => !prev);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+            className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <QrCode className="h-3.5 w-3.5 text-[#1B5E3A] dark:text-emerald-400" />
-            {verifyScannerOpen ? 'Close Receipt Scanner' : 'Verify Receipt QR'}
+            <QrCode className="h-3.5 w-3.5 text-[#1B5E3A] dark:text-emerald-400 shrink-0" />
+            <span>{verifyScannerOpen ? 'Close QR' : 'Verify QR'}</span>
           </button>
           <button
             type="button"
             onClick={() => void handleExportExcel()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-3 py-2 text-xs font-semibold text-[#1B5E3A] dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 cursor-pointer"
+            className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-[#1B5E3A] dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Download className="h-3.5 w-3.5" /> Export Excel (.xlsx)
+            <Download className="h-3.5 w-3.5 shrink-0" />
+            <span>Export Excel</span>
             {messConfig.subscriptionPlanId === 'FREE' && (
-              <span className="rounded bg-slate-900/90 px-1.5 py-0.5 text-[10px] font-bold text-white">PRO ₹99</span>
+              <span className="rounded bg-slate-900/90 px-1.5 py-0.5 text-[10px] font-bold text-white">PRO</span>
             )}
           </button>
           {isAdmin && (
@@ -525,9 +528,10 @@ export const BillingView: React.FC<BillingViewProps> = ({
                 type="button"
                 disabled={savingAction}
                 onClick={() => void handleRecalculate()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
               >
-                <RefreshCw className="h-3.5 w-3.5" /> Recalculate Open
+                <RefreshCw className="h-3.5 w-3.5 shrink-0" />
+                <span>Recalculate</span>
               </button>
               <button
                 type="button"
@@ -535,25 +539,28 @@ export const BillingView: React.FC<BillingViewProps> = ({
                   setExtraMemberId(activeMembers[0]?.id || '');
                   setShowExtraModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
               >
-                <Plus className="h-3.5 w-3.5" /> Add Extra Charge
+                <Plus className="h-3.5 w-3.5 shrink-0" />
+                <span>Extra Charge</span>
               </button>
               <button
                 type="button"
                 disabled={savingAction}
                 onClick={() => void handleSendEmailReminders()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
               >
-                <Mail className="h-3.5 w-3.5 text-[#1B5E3A] dark:text-emerald-400" /> Email Reminders
+                <Mail className="h-3.5 w-3.5 text-[#1B5E3A] dark:text-emerald-400 shrink-0" />
+                <span>Email Alerts</span>
               </button>
               <button
                 type="button"
                 disabled={savingAction}
                 onClick={() => void handleSendWhatsAppReminders()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-[#1B5E3A] px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-[#14472B] cursor-pointer"
+                className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 dark:bg-[#1B5E3A] px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-[#14472B] cursor-pointer whitespace-nowrap shrink-0"
               >
-                <MessageCircle className="h-3.5 w-3.5" /> WhatsApp Reminders
+                <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                <span>WhatsApp</span>
               </button>
             </>
           )}
@@ -877,17 +884,17 @@ export const BillingView: React.FC<BillingViewProps> = ({
 
       {/* Invoices Table */}
       <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
-              {isAdmin ? `Monthly Billing & Rebates (${selectedMonth})` : 'Invoice Breakdown & Qualifying Streaks'}
+        <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+              {isAdmin ? `Monthly Billing & Rebates (${selectedMonth})` : 'Invoice Breakdown & Streaks'}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Click any row to inspect continuous-absence streaks (including streaks spanning from the prior month).
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+              Tap a row to inspect absence streaks &amp; rebates.
             </p>
           </div>
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            {invoices.length} invoice(s)
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0 tabular-nums">
+            {invoices.length} total
           </span>
         </div>
 
