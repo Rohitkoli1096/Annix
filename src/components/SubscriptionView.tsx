@@ -490,70 +490,74 @@ export const SubscriptionView: React.FC<SubscriptionViewProps> = ({
       )}
 
       {/* Tier Capability Matrix */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 overflow-x-auto">
-        <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white mb-3">
-          Real Plan Capability Matrix
-        </h2>
-        <table className="w-full text-left text-xs">
-          <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-              <th className="py-2 pr-4 font-semibold">Enforced Platform Service</th>
-              <th className="py-2 pr-4 font-semibold">Starter Free (₹0)</th>
-              <th className="py-2 pr-4 font-semibold text-teal-700 dark:text-emerald-400">Annix Pro (₹99/mo)</th>
-              <th className="py-2 font-semibold text-orange-600 dark:text-orange-400">Campus Scale (₹299/mo)</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
-            <tr>
-              <td className="py-2.5 pr-4 font-medium">Active Member Seats</td>
-              <td className="py-2.5 pr-4 font-mono">Up to {seatStats.freeSeatLimit}</td>
-              <td className="py-2.5 pr-4 font-mono font-semibold">Unlimited</td>
-              <td className="py-2.5 font-mono font-semibold">Unlimited</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 pr-4 font-medium">Counter &amp; Kitchen Staff Accounts</td>
-              <td className="py-2.5 pr-4 font-mono">Up to 2</td>
-              <td className="py-2.5 pr-4 font-mono font-semibold">Unlimited</td>
-              <td className="py-2.5 font-mono font-semibold">Unlimited</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 pr-4 font-medium">Lunch/Dinner QR Attendance, Ratings &amp; UPI Receipts</td>
-              <td className="py-2.5 pr-4">Included</td>
-              <td className="py-2.5 pr-4">Included</td>
-              <td className="py-2.5">Included</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 pr-4 font-medium">Pantry Inventory, Admin Notes &amp; Custom QR Rotate</td>
-              <td className="py-2.5 pr-4 text-slate-400">—</td>
-              <td className="py-2.5 pr-4 text-teal-700 dark:text-emerald-400 font-semibold">Unlocked</td>
-              <td className="py-2.5 text-teal-700 dark:text-emerald-400 font-semibold">Unlocked</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 pr-4 font-medium">AI Menu Planner, Demand Forecast &amp; Excel (.xlsx) Export</td>
-              <td className="py-2.5 pr-4 text-slate-400">—</td>
-              <td className="py-2.5 pr-4 text-teal-700 dark:text-emerald-400 font-semibold">Unlocked</td>
-              <td className="py-2.5 text-teal-700 dark:text-emerald-400 font-semibold">Unlocked</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 pr-4 font-medium">Real Email Dispatch (Welcome, Fee Dues &amp; Meal OFF)</td>
-              <td className="py-2.5 pr-4 text-slate-400">—</td>
-              <td className="py-2.5 pr-4 text-slate-400">—</td>
-              <td className="py-2.5 text-orange-600 dark:text-orange-400 font-semibold">Unlocked</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 pr-4 font-medium">WhatsApp Alerts, Auto IST AI Ops &amp; Margin Digest</td>
-              <td className="py-2.5 pr-4 text-slate-400">—</td>
-              <td className="py-2.5 pr-4 text-slate-400">—</td>
-              <td className="py-2.5 text-orange-600 dark:text-orange-400 font-semibold">Unlocked</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 pr-4 font-medium">GST Tax Invoice (SAC 998314)</td>
-              <td className="py-2.5 pr-4 text-slate-400">—</td>
-              <td className="py-2.5 pr-4">CGST 9% + SGST 9%</td>
-              <td className="py-2.5">CGST 9% + SGST 9%</td>
-            </tr>
-          </tbody>
-        </table>
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40">
+          <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white">
+            Real Plan Capability Matrix
+          </h2>
+        </div>
+        <div className="annix-table-scroll">
+          <table className="annix-excel-table text-left text-xs">
+            <thead>
+              <tr className="text-slate-600 dark:text-slate-300">
+                <th className="py-2.5 px-5 font-semibold annix-sticky-col min-w-[260px]">Enforced Platform Service</th>
+                <th className="py-2.5 px-4 font-semibold min-w-[140px]">Starter Free (₹0)</th>
+                <th className="py-2.5 px-4 font-semibold text-[#1B5E3A] dark:text-emerald-400 min-w-[150px]">Annix Pro (₹99/mo)</th>
+                <th className="py-2.5 px-4 font-semibold text-orange-600 dark:text-orange-400 min-w-[170px]">Campus Scale (₹299/mo)</th>
+              </tr>
+            </thead>
+            <tbody className="text-slate-700 dark:text-slate-300">
+              <tr className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                <td className="py-2.5 px-5 font-medium annix-sticky-col">Active Member Seats</td>
+                <td className="py-2.5 px-4 font-mono">Up to {seatStats.freeSeatLimit}</td>
+                <td className="py-2.5 px-4 font-mono font-semibold">Unlimited</td>
+                <td className="py-2.5 px-4 font-mono font-semibold">Unlimited</td>
+              </tr>
+              <tr className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                <td className="py-2.5 px-5 font-medium annix-sticky-col">Counter &amp; Kitchen Staff Accounts</td>
+                <td className="py-2.5 px-4 font-mono">Up to 2</td>
+                <td className="py-2.5 px-4 font-mono font-semibold">Unlimited</td>
+                <td className="py-2.5 px-4 font-mono font-semibold">Unlimited</td>
+              </tr>
+              <tr className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                <td className="py-2.5 px-5 font-medium annix-sticky-col">Lunch/Dinner QR Attendance, Ratings &amp; UPI Receipts</td>
+                <td className="py-2.5 px-4">Included</td>
+                <td className="py-2.5 px-4">Included</td>
+                <td className="py-2.5 px-4">Included</td>
+              </tr>
+              <tr className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                <td className="py-2.5 px-5 font-medium annix-sticky-col">Pantry Inventory, Admin Notes &amp; Custom QR Rotate</td>
+                <td className="py-2.5 px-4 text-slate-400">—</td>
+                <td className="py-2.5 px-4 text-[#1B5E3A] dark:text-emerald-400 font-semibold">Unlocked</td>
+                <td className="py-2.5 px-4 text-[#1B5E3A] dark:text-emerald-400 font-semibold">Unlocked</td>
+              </tr>
+              <tr className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                <td className="py-2.5 px-5 font-medium annix-sticky-col">AI Menu Planner, Demand Forecast &amp; Excel (.xlsx) Export</td>
+                <td className="py-2.5 px-4 text-slate-400">—</td>
+                <td className="py-2.5 px-4 text-[#1B5E3A] dark:text-emerald-400 font-semibold">Unlocked</td>
+                <td className="py-2.5 px-4 text-[#1B5E3A] dark:text-emerald-400 font-semibold">Unlocked</td>
+              </tr>
+              <tr className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                <td className="py-2.5 px-5 font-medium annix-sticky-col">Real Email Dispatch (Welcome, Fee Dues &amp; Meal OFF)</td>
+                <td className="py-2.5 px-4 text-slate-400">—</td>
+                <td className="py-2.5 px-4 text-slate-400">—</td>
+                <td className="py-2.5 px-4 text-orange-600 dark:text-orange-400 font-semibold">Unlocked</td>
+              </tr>
+              <tr className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                <td className="py-2.5 px-5 font-medium annix-sticky-col">WhatsApp Alerts, Auto IST AI Ops &amp; Margin Digest</td>
+                <td className="py-2.5 px-4 text-slate-400">—</td>
+                <td className="py-2.5 px-4 text-slate-400">—</td>
+                <td className="py-2.5 px-4 text-orange-600 dark:text-orange-400 font-semibold">Unlocked</td>
+              </tr>
+              <tr className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                <td className="py-2.5 px-5 font-medium annix-sticky-col">GST Tax Invoice (SAC 998314)</td>
+                <td className="py-2.5 px-4 text-slate-400">—</td>
+                <td className="py-2.5 px-4">CGST 9% + SGST 9%</td>
+                <td className="py-2.5 px-4">CGST 9% + SGST 9%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       {/* Checkout Workspace Panel */}
@@ -727,10 +731,10 @@ export const SubscriptionView: React.FC<SubscriptionViewProps> = ({
       )}
 
       {/* Subscription Orders & GST Tax Invoices */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-        <div className="flex items-center justify-between gap-2">
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-teal-700 dark:text-emerald-400" />
+            <FileText className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
             <div>
               <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
                 Subscription Orders &amp; Tax Invoices
@@ -741,94 +745,102 @@ export const SubscriptionView: React.FC<SubscriptionViewProps> = ({
             </div>
           </div>
           <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-            <ShieldCheck className="h-3.5 w-3.5 text-teal-700 dark:text-emerald-400" />
+            <ShieldCheck className="h-3.5 w-3.5 text-[#1B5E3A] dark:text-emerald-400" />
             18% GST Compliant
           </span>
         </div>
 
         {orders.length === 0 ? (
-          <p className="py-4 text-sm text-slate-500 dark:text-slate-400">
+          <p className="py-8 px-5 text-sm text-slate-500 dark:text-slate-400">
             No paid subscription orders yet. You are currently on the Community Starter free tier (up to 30 active members).
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-                  <th className="py-2.5 pr-4 font-medium">Receipt No</th>
-                  <th className="py-2.5 pr-4 font-medium">Plan &amp; Cycle</th>
-                  <th className="py-2.5 pr-4 font-medium">Method / Ref</th>
-                  <th className="py-2.5 pr-4 font-medium text-right">Total (incl. GST)</th>
-                  <th className="py-2.5 pr-4 font-medium">Status</th>
-                  <th className="py-2.5 text-right font-medium">Invoice</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {orders.map((ord) => (
-                  <tr key={ord.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-slate-900 dark:text-white">{ord.receiptNumber}</td>
-                    <td className="py-3 pr-4 text-xs">
-                      <p className="font-semibold text-slate-900 dark:text-white">{ord.planName}</p>
-                      <p className="text-slate-500 dark:text-slate-400 font-mono">
-                        {ord.billingCycle} · {ord.validFrom.slice(0, 10)} → {ord.validUntil.slice(0, 10)}
-                      </p>
-                    </td>
-                    <td className="py-3 pr-4 text-xs font-mono text-slate-600 dark:text-slate-300">
-                      {ord.method} {ord.utrOrRef || ord.razorpayPaymentId ? `· ${ord.utrOrRef || ord.razorpayPaymentId}` : ''}
-                    </td>
-                    <td className="py-3 pr-4 text-right font-mono font-bold tabular-nums text-slate-900 dark:text-white">
-                      {formatINR(ord.totalAmountInr)}
-                    </td>
-                    <td className="py-3 pr-4">
-                      <span
-                        className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                          ord.status === 'ACTIVE'
-                            ? 'text-teal-700 dark:text-emerald-400'
-                            : ord.status === 'REJECTED'
-                              ? 'text-rose-700 dark:text-rose-400'
-                              : 'text-amber-700 dark:text-amber-400'
-                        }`}
-                      >
-                        {ord.status === 'ACTIVE' && <CheckCircle2 className="h-3.5 w-3.5" />}
-                        {ord.status}
-                      </span>
-                    </td>
-                    <td className="py-3 text-right">
-                      <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
-                        {ord.status === 'PENDING_VERIFICATION' && (
-                          <>
-                            <button
-                              type="button"
-                              disabled={verifyingOrderId === ord.id}
-                              onClick={() => void handleVerifyUpiOrder(ord.id, 'APPROVE')}
-                              className="inline-flex items-center gap-1 rounded-md bg-teal-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
-                            >
-                              <Check className="h-3.5 w-3.5" /> Approve
-                            </button>
-                            <button
-                              type="button"
-                              disabled={verifyingOrderId === ord.id}
-                              onClick={() => void handleVerifyUpiOrder(ord.id, 'REJECT')}
-                              className="inline-flex items-center gap-1 rounded-md bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
-                            >
-                              <XCircle className="h-3.5 w-3.5" /> Reject
-                            </button>
-                          </>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => setInvoiceModal(ord)}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                        >
-                          <Printer className="h-3.5 w-3.5" /> Tax Invoice
-                        </button>
-                      </div>
-                    </td>
+          <>
+            <div className="annix-table-scroll">
+              <table className="annix-excel-table text-left text-xs">
+                <thead>
+                  <tr className="text-slate-600 dark:text-slate-300">
+                    <th className="py-2.5 px-4 font-semibold annix-sticky-col min-w-[160px]">Receipt No</th>
+                    <th className="py-2.5 px-4 font-semibold min-w-[190px]">Plan &amp; Cycle</th>
+                    <th className="py-2.5 px-4 font-semibold min-w-[180px]">Method / Ref</th>
+                    <th className="py-2.5 px-4 font-semibold text-right min-w-[130px]">Total (incl. GST)</th>
+                    <th className="py-2.5 px-4 font-semibold min-w-[125px]">Status</th>
+                    <th className="py-2.5 px-4 text-right font-semibold min-w-[155px]">Invoice</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {orders.map((ord) => (
+                    <tr key={ord.id} className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                      <td className="py-3 px-4 font-mono text-xs font-semibold text-slate-900 dark:text-white annix-sticky-col">{ord.receiptNumber}</td>
+                      <td className="py-3 px-4 text-xs">
+                        <p className="font-semibold text-slate-900 dark:text-white">{ord.planName}</p>
+                        <p className="text-slate-500 dark:text-slate-400 font-mono text-[11px]">
+                          {ord.billingCycle} · {ord.validFrom.slice(0, 10)} → {ord.validUntil.slice(0, 10)}
+                        </p>
+                      </td>
+                      <td className="py-3 px-4 text-xs font-mono text-slate-600 dark:text-slate-300">
+                        {ord.method} {ord.utrOrRef || ord.razorpayPaymentId ? `· ${ord.utrOrRef || ord.razorpayPaymentId}` : ''}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-bold tabular-nums text-slate-900 dark:text-white">
+                        {formatINR(ord.totalAmountInr)}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span
+                          className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                            ord.status === 'ACTIVE'
+                              ? 'text-[#1B5E3A] dark:text-emerald-400'
+                              : ord.status === 'REJECTED'
+                                ? 'text-rose-700 dark:text-rose-400'
+                                : 'text-amber-700 dark:text-amber-400'
+                          }`}
+                        >
+                          {ord.status === 'ACTIVE' && <CheckCircle2 className="h-3.5 w-3.5" />}
+                          {ord.status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                          {ord.status === 'PENDING_VERIFICATION' && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={verifyingOrderId === ord.id}
+                                onClick={() => void handleVerifyUpiOrder(ord.id, 'APPROVE')}
+                                className="inline-flex items-center gap-1 rounded-md bg-[#1B5E3A] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#14472B] disabled:opacity-50 cursor-pointer"
+                              >
+                                <Check className="h-3.5 w-3.5" /> Approve
+                              </button>
+                              <button
+                                type="button"
+                                disabled={verifyingOrderId === ord.id}
+                                onClick={() => void handleVerifyUpiOrder(ord.id, 'REJECT')}
+                                className="inline-flex items-center gap-1 rounded-md bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                              >
+                                <XCircle className="h-3.5 w-3.5" /> Reject
+                              </button>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setInvoiceModal(ord)}
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                          >
+                            <Printer className="h-3.5 w-3.5" /> Tax Invoice
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="px-5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between text-[11.5px] text-slate-500 dark:text-slate-400">
+              <span>
+                Showing <strong className="text-slate-800 dark:text-slate-200 tabular-nums">{orders.length}</strong> subscription order(s)
+              </span>
+              <span className="font-mono text-[11px]">Locked header &amp; receipt column</span>
+            </div>
+          </>
         )}
       </section>
 

@@ -1035,8 +1035,8 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
               </form>
             </div>
 
-            <div className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
                   Expenses ({selectedMonth}) —{' '}
                   <span className="font-mono tabular-nums">{formatINR(totalExpenses)}</span>
@@ -1110,37 +1110,61 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
               </div>
 
               {expenses.length === 0 ? (
-                <p className="py-6 text-sm text-slate-500 dark:text-slate-400">
+                <p className="py-8 px-5 text-sm text-slate-500 dark:text-slate-400">
                   No expenses logged for {selectedMonth} yet.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {expenses.map((exp) => (
-                    <div key={exp.id} className="py-3 flex items-center justify-between gap-3 text-sm">
-                      <div>
-                        <p className="font-medium text-slate-900 dark:text-white">{exp.description}</p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          <span className="font-mono">{exp.date}</span> · {exp.category} · by {exp.createdBy}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
-                          {formatINR(exp.amount)}
-                        </span>
-                        {isAdmin && (
-                          <button
-                            type="button"
-                            onClick={() => void handleDeleteExpense(exp.id)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer"
-                            aria-label="Delete expense"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <>
+                  <div className="annix-table-scroll">
+                    <table className="annix-excel-table text-left text-xs">
+                      <thead>
+                        <tr className="text-slate-600 dark:text-slate-300">
+                          <th className="py-2.5 px-4 font-semibold annix-sticky-col min-w-[110px]">Date</th>
+                          <th className="py-2.5 px-4 font-semibold min-w-[200px]">Description</th>
+                          <th className="py-2.5 px-4 font-semibold min-w-[125px]">Category</th>
+                          <th className="py-2.5 px-4 font-semibold min-w-[130px]">Logged By</th>
+                          <th className="py-2.5 px-4 font-semibold text-right min-w-[110px]">Amount</th>
+                          {isAdmin && <th className="py-2.5 px-4 text-right font-semibold min-w-[60px]">Del</th>}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {expenses.map((exp) => (
+                          <tr key={exp.id} className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                            <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap annix-sticky-col">{exp.date}</td>
+                            <td className="py-3 px-4 font-medium text-slate-900 dark:text-white">{exp.description}</td>
+                            <td className="py-3 px-4">
+                              <span className="inline-flex rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+                                {exp.category}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 text-slate-500 dark:text-slate-400">{exp.createdBy}</td>
+                            <td className="py-3 px-4 text-right font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
+                              {formatINR(exp.amount)}
+                            </td>
+                            {isAdmin && (
+                              <td className="py-3 px-4 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => void handleDeleteExpense(exp.id)}
+                                  className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer"
+                                  aria-label="Delete expense"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </td>
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="px-5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between text-[11.5px] text-slate-500 dark:text-slate-400">
+                    <span>
+                      Showing <strong className="text-slate-800 dark:text-slate-200 tabular-nums">{expenses.length}</strong> expense(s)
+                    </span>
+                    <span className="font-mono text-[11px]">Locked header &amp; date column</span>
+                  </div>
+                </>
               )}
             </div>
           </section>
@@ -1233,8 +1257,8 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
             </form>
           </section>
 
-          <section className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-            <div className="flex items-center justify-between">
+          <section className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between">
               <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
                 Current Kitchen Stock ({inventory.length})
               </h2>
@@ -1247,63 +1271,92 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
             </div>
 
             {inventory.length === 0 ? (
-              <p className="py-6 text-sm text-slate-500 dark:text-slate-400">
+              <p className="py-8 px-5 text-sm text-slate-500 dark:text-slate-400">
                 No pantry items tracked yet. Add staples, produce, dairy, or LPG cylinders on the left.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                {inventory.map((item) => {
-                  const isLow = item.quantity <= item.minThreshold;
-                  return (
-                    <div key={item.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                          {item.name}
-                          {isLow && <span className="ml-2 text-xs text-rose-700 dark:text-rose-400">· Low Stock</span>}
-                        </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          {item.category} · Alert below {item.minThreshold} {item.unit} · Updated by {item.updatedBy}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => void handleAdjustInventory(item, -1)}
-                          className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
-                          aria-label="Decrease quantity"
-                        >
-                          <Minus className="h-3.5 w-3.5" />
-                        </button>
-                        <span
-                          className={`min-w-[72px] text-center font-mono text-sm font-bold tabular-nums ${
-                            isLow ? 'text-rose-700 dark:text-rose-400' : 'text-slate-900 dark:text-white'
-                          }`}
-                        >
-                          {item.quantity} {item.unit}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => void handleAdjustInventory(item, 1)}
-                          className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
-                          aria-label="Increase quantity"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
-                        {isAdmin && (
-                          <button
-                            type="button"
-                            onClick={() => void handleDeleteInventory(item.id)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer"
-                            aria-label="Delete stock item"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <>
+                <div className="annix-table-scroll">
+                  <table className="annix-excel-table text-left text-xs">
+                    <thead>
+                      <tr className="text-slate-600 dark:text-slate-300">
+                        <th className="py-2.5 px-4 font-semibold annix-sticky-col min-w-[200px]">Stock Item</th>
+                        <th className="py-2.5 px-4 font-semibold min-w-[115px]">Category</th>
+                        <th className="py-2.5 px-4 font-semibold min-w-[125px]">Alert Below</th>
+                        <th className="py-2.5 px-4 font-semibold min-w-[120px]">Updated By</th>
+                        <th className="py-2.5 px-4 text-right font-semibold min-w-[180px]">Adjust Level</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {inventory.map((item) => {
+                        const isLow = item.quantity <= item.minThreshold;
+                        return (
+                          <tr key={item.id} className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                            <td className="py-3 px-4 annix-sticky-col">
+                              <p className="font-semibold text-slate-900 dark:text-white">
+                                {item.name}
+                                {isLow && <span className="ml-2 text-[11px] text-rose-700 dark:text-rose-400">· Low Stock</span>}
+                              </p>
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className="inline-flex rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+                                {item.category}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-300">
+                              {item.minThreshold} {item.unit}
+                            </td>
+                            <td className="py-3 px-4 text-slate-500 dark:text-slate-400">{item.updatedBy}</td>
+                            <td className="py-3 px-4 text-right">
+                              <div className="inline-flex items-center justify-end gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => void handleAdjustInventory(item, -1)}
+                                  className="h-7 w-7 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
+                                  aria-label="Decrease quantity"
+                                >
+                                  <Minus className="h-3.5 w-3.5" />
+                                </button>
+                                <span
+                                  className={`min-w-[68px] text-center font-mono text-xs font-bold tabular-nums ${
+                                    isLow ? 'text-rose-700 dark:text-rose-400' : 'text-slate-900 dark:text-white'
+                                  }`}
+                                >
+                                  {item.quantity} {item.unit}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleAdjustInventory(item, 1)}
+                                  className="h-7 w-7 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
+                                  aria-label="Increase quantity"
+                                >
+                                  <Plus className="h-3.5 w-3.5" />
+                                </button>
+                                {isAdmin && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleDeleteInventory(item.id)}
+                                    className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                                    aria-label="Delete stock item"
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="px-5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between text-[11.5px] text-slate-500 dark:text-slate-400">
+                  <span>
+                    Showing <strong className="text-slate-800 dark:text-slate-200 tabular-nums">{inventory.length}</strong> stock item(s)
+                  </span>
+                  <span className="font-mono text-[11px]">Locked header &amp; item column</span>
+                </div>
+              </>
             )}
           </section>
         </div>
@@ -1313,93 +1366,98 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
       {subTab === 'desk' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Mess Noticeboard Manager */}
-          <section className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-            <div className="flex items-center gap-2">
-              <Megaphone className="h-4 w-4 text-orange-600" />
-              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">Mess Noticeboard</h2>
+          <section className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Megaphone className="h-4 w-4 text-orange-600" />
+                <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">Mess Noticeboard</h2>
+              </div>
+              <span className="font-mono text-xs text-slate-500 dark:text-slate-400">{notices.length} notices</span>
             </div>
 
-            <form onSubmit={handlePostNotice} className="space-y-3">
-              <div className="grid grid-cols-3 gap-2">
-                <input
-                  type="text"
+            <div className="p-5 space-y-4">
+              <form onSubmit={handlePostNotice} className="space-y-3">
+                <div className="grid grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    required
+                    value={noticeTitle}
+                    onChange={(e) => setNoticeTitle(e.target.value)}
+                    placeholder="Announcement title"
+                    className="col-span-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
+                  />
+                  <select
+                    value={noticePriority}
+                    onChange={(e) => setNoticePriority(e.target.value as 'NORMAL' | 'URGENT')}
+                    className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                  >
+                    <option value="NORMAL">Normal</option>
+                    <option value="URGENT">Urgent</option>
+                  </select>
+                </div>
+                <textarea
                   required
-                  value={noticeTitle}
-                  onChange={(e) => setNoticeTitle(e.target.value)}
-                  placeholder="Announcement title"
-                  className="col-span-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
+                  rows={2}
+                  value={noticeBody}
+                  onChange={(e) => setNoticeBody(e.target.value)}
+                  placeholder="Write announcement for mess members..."
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
                 />
-                <select
-                  value={noticePriority}
-                  onChange={(e) => setNoticePriority(e.target.value as 'NORMAL' | 'URGENT')}
-                  className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                <button
+                  type="submit"
+                  disabled={savingNotice}
+                  className="w-full rounded-xl bg-slate-900 dark:bg-[#1B5E3A] py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
                 >
-                  <option value="NORMAL">Normal</option>
-                  <option value="URGENT">Urgent</option>
-                </select>
-              </div>
-              <textarea
-                required
-                rows={2}
-                value={noticeBody}
-                onChange={(e) => setNoticeBody(e.target.value)}
-                placeholder="Write announcement for mess members..."
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
-              />
-              <button
-                type="submit"
-                disabled={savingNotice}
-                className="w-full rounded-xl bg-slate-900 dark:bg-[#1B5E3A] py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
-              >
-                {savingNotice ? 'Publishing...' : 'Publish Notice'}
-              </button>
-            </form>
+                  {savingNotice ? 'Publishing...' : 'Publish Notice'}
+                </button>
+              </form>
 
-            <div className="border-t border-slate-100 dark:border-slate-800 pt-3 divide-y divide-slate-100 dark:divide-slate-800">
-              {notices.length === 0 ? (
-                <p className="text-xs text-slate-500 dark:text-slate-400">No announcements posted yet.</p>
-              ) : (
-                notices.map((n) => (
-                  <div key={n.id} className="py-2.5 flex items-start justify-between gap-2 text-xs">
-                    <div>
-                      <p className="font-semibold text-slate-900 dark:text-white">
-                        {n.priority === 'URGENT' ? 'Urgent: ' : ''}
-                        {n.title}
-                      </p>
-                      <p className="text-slate-600 dark:text-slate-300 mt-0.5">{n.body}</p>
-                      <p className="text-slate-400 font-mono mt-0.5">
-                        {n.createdBy} · {n.createdAt.slice(0, 10)}
-                      </p>
+              <div className="border-t border-slate-100 dark:border-slate-800 pt-3 annix-list-scroll pr-1 divide-y divide-slate-100 dark:divide-slate-800">
+                {notices.length === 0 ? (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">No announcements posted yet.</p>
+                ) : (
+                  notices.map((n) => (
+                    <div key={n.id} className="py-2.5 flex items-start justify-between gap-2 text-xs">
+                      <div>
+                        <p className="font-semibold text-slate-900 dark:text-white">
+                          {n.priority === 'URGENT' ? 'Urgent: ' : ''}
+                          {n.title}
+                        </p>
+                        <p className="text-slate-600 dark:text-slate-300 mt-0.5">{n.body}</p>
+                        <p className="text-slate-400 font-mono mt-0.5">
+                          {n.createdBy} · {n.createdAt.slice(0, 10)}
+                        </p>
+                      </div>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteNotice(n.id)}
+                          className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </div>
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteNotice(n.id)}
-                        className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-                ))
-              )}
+                  ))
+                )}
+              </div>
             </div>
           </section>
 
           {/* Member Support Tickets Queue */}
-          <section className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-            <div className="flex items-center justify-between">
+          <section className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <LifeBuoy className="h-4 w-4 text-teal-700 dark:text-emerald-400" />
+                <LifeBuoy className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
                 <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">Member Support Tickets</h2>
               </div>
               <span className="font-mono text-xs text-slate-500 dark:text-slate-400">{openTicketCount} open</span>
             </div>
 
             {tickets.length === 0 ? (
-              <p className="py-6 text-sm text-slate-500 dark:text-slate-400">No member support tickets submitted yet.</p>
+              <p className="py-8 px-5 text-sm text-slate-500 dark:text-slate-400">No member support tickets submitted yet.</p>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="annix-list-scroll px-5 divide-y divide-slate-100 dark:divide-slate-800">
                 {tickets.map((t) => (
                   <div key={t.id} className="py-3.5 space-y-2 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1412,7 +1470,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                       <span
                         className={`font-semibold ${
                           t.status === 'RESOLVED'
-                            ? 'text-teal-700 dark:text-emerald-400'
+                            ? 'text-[#1B5E3A] dark:text-emerald-400'
                             : t.status === 'IN_PROGRESS'
                               ? 'text-amber-700 dark:text-amber-400'
                               : 'text-rose-700 dark:text-rose-400'

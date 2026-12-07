@@ -1625,17 +1625,17 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
           <div key="home" className="space-y-3.5 mm-page-transition">
             {!isPreview && <PWAInstallBanner />}
             {/* Compact Hero Greeting & Live Stats */}
-            <section className="rounded-2xl bg-gradient-to-br from-[#114228] via-[#1B5E3A] to-[#0E3621] text-white px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-md space-y-2">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <section className="rounded-2xl bg-gradient-to-br from-[#114228] via-[#1B5E3A] to-[#0E3621] text-white p-3.5 sm:px-4 sm:py-3.5 shadow-md space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
                   {user.avatarUrl ? (
                     <img
                       src={resolveApiUrl(user.avatarUrl)}
                       alt={user.name}
-                      className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-cover border border-white/30 bg-white shrink-0"
+                      className="h-10 w-10 rounded-xl object-cover border border-white/30 bg-white shrink-0"
                     />
                   ) : (
-                    <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-white/15 border border-white/25 text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
+                    <div className="h-10 w-10 rounded-xl bg-white/15 border border-white/25 text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
                       {user.name.slice(0, 1).toUpperCase()}
                     </div>
                   )}
@@ -1657,11 +1657,11 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => setActiveTab('pass')}
-                    className="min-h-[34px] inline-flex items-center gap-1.5 rounded-lg bg-[#F96E2A] px-2.5 py-1 text-xs font-bold text-white hover:bg-[#e45c1a] shadow-sm cursor-pointer"
+                    className="min-h-[38px] sm:min-h-[34px] inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-lg bg-[#F96E2A] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#e45c1a] shadow-sm cursor-pointer"
                   >
                     <QrCode className="h-3.5 w-3.5" />
                     {t('member.scanPass')}
@@ -1669,26 +1669,26 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveTab('wallet')}
-                    className="min-h-[34px] inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-white/20 px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer font-mono tabular-nums"
+                    className="min-h-[38px] sm:min-h-[34px] inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer font-mono tabular-nums"
                   >
                     Due: {formatINR(myInvoice?.netPayable ?? 0)}
                   </button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 pt-1.5 border-t border-white/15 text-[11px]">
-                <div className="flex items-baseline justify-between sm:block">
-                  <span className="text-emerald-200/80 sm:block">Present ({selectedMonth})</span>
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/15 text-[11px]">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[10px] sm:text-[11px] text-emerald-200/80 truncate">Present ({selectedMonth})</span>
                   <span className="font-mono text-xs sm:text-sm font-bold text-white tabular-nums">{myPresentCount} days</span>
                 </div>
-                <div className="flex items-baseline justify-between sm:block">
-                  <span className="text-emerald-200/80 sm:block">Shifts Logged</span>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[10px] sm:text-[11px] text-emerald-200/80 truncate">Shifts Logged</span>
                   <span className="font-mono text-xs sm:text-sm font-bold text-amber-300 tabular-nums">
                     L {myLunchInCount} · D {myDinnerInCount}
                   </span>
                 </div>
-                <div className="flex items-baseline justify-between sm:block">
-                  <span className="text-emerald-200/80 sm:block">Rebate Earned</span>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[10px] sm:text-[11px] text-emerald-200/80 truncate">Rebate Earned</span>
                   <span className="font-mono text-xs sm:text-sm font-bold text-white tabular-nums">
                     −{formatINR(myInvoice?.rebateAmount ?? 0)}
                   </span>
@@ -1696,10 +1696,10 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
               </div>
             </section>
 
-            {/* Wallet Quick Summary + 4 Quick Action Buttons */}
-            <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 flex flex-col justify-between gap-3">
+            {/* Wallet Quick Summary + 2x2 Mobile / 4x1 Desktop Quick Action Buttons */}
+            <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 flex flex-col justify-between gap-3 shadow-2xs">
               <div className="flex items-center justify-between gap-3">
-                <div>
+                <div className="min-w-0">
                   <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     Current Month Fee Balance ({selectedMonth})
                   </p>
@@ -1720,32 +1720,47 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
                 </button>
               </div>
 
-              <div className="grid grid-cols-4 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setActiveTab('pass')}
-                  className="min-h-[40px] flex flex-col items-center justify-center gap-1 rounded-xl bg-[#F4FAF6] dark:bg-slate-800/70 py-1.5 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-emerald-100/70 dark:hover:bg-slate-800 cursor-pointer"
+                  className="min-h-[52px] sm:min-h-[48px] flex items-center sm:flex-col sm:justify-center gap-2.5 sm:gap-1 rounded-xl border border-emerald-900/10 dark:border-slate-700/80 bg-[#F4FAF6] dark:bg-slate-800/70 px-3 py-2 text-left sm:text-center hover:bg-emerald-100/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  <QrCode className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
-                  My Pass
+                  <span className="h-8 w-8 rounded-lg bg-white dark:bg-slate-900 border border-emerald-900/10 dark:border-slate-700 flex items-center justify-center shrink-0">
+                    <QrCode className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold text-slate-900 dark:text-white truncate">My Pass</span>
+                    <span className="block sm:hidden text-[10px] text-slate-500 dark:text-slate-400 truncate">QR Entry</span>
+                  </span>
                 </button>
                 <button
                   type="button"
                   onClick={() =>
                     document.getElementById('member-menu-section')?.scrollIntoView({ behavior: 'smooth' })
                   }
-                  className="min-h-[40px] flex flex-col items-center justify-center gap-1 rounded-xl bg-[#F4FAF6] dark:bg-slate-800/70 py-1.5 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-emerald-100/70 dark:hover:bg-slate-800 cursor-pointer"
+                  className="min-h-[52px] sm:min-h-[48px] flex items-center sm:flex-col sm:justify-center gap-2.5 sm:gap-1 rounded-xl border border-emerald-900/10 dark:border-slate-700/80 bg-[#F4FAF6] dark:bg-slate-800/70 px-3 py-2 text-left sm:text-center hover:bg-emerald-100/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  <Utensils className="h-4 w-4 text-[#F96E2A]" />
-                  Menu
+                  <span className="h-8 w-8 rounded-lg bg-white dark:bg-slate-900 border border-emerald-900/10 dark:border-slate-700 flex items-center justify-center shrink-0">
+                    <Utensils className="h-4 w-4 text-[#F96E2A]" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold text-slate-900 dark:text-white truncate">Menu</span>
+                    <span className="block sm:hidden text-[10px] text-slate-500 dark:text-slate-400 truncate">Today&apos;s Meal</span>
+                  </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('calendar')}
-                  className="min-h-[40px] flex flex-col items-center justify-center gap-1 rounded-xl bg-[#F4FAF6] dark:bg-slate-800/70 py-1.5 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-emerald-100/70 dark:hover:bg-slate-800 cursor-pointer"
+                  className="min-h-[52px] sm:min-h-[48px] flex items-center sm:flex-col sm:justify-center gap-2.5 sm:gap-1 rounded-xl border border-emerald-900/10 dark:border-slate-700/80 bg-[#F4FAF6] dark:bg-slate-800/70 px-3 py-2 text-left sm:text-center hover:bg-emerald-100/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  <CalendarDays className="h-4 w-4 text-teal-700 dark:text-emerald-400" />
-                  Leaves
+                  <span className="h-8 w-8 rounded-lg bg-white dark:bg-slate-900 border border-emerald-900/10 dark:border-slate-700 flex items-center justify-center shrink-0">
+                    <CalendarDays className="h-4 w-4 text-teal-700 dark:text-emerald-400" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold text-slate-900 dark:text-white truncate">Leaves</span>
+                    <span className="block sm:hidden text-[10px] text-slate-500 dark:text-slate-400 truncate">Absence &amp; Off</span>
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -1753,10 +1768,15 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
                     setActiveTab('profile');
                     setProfileSubTab('SETTINGS');
                   }}
-                  className="min-h-[40px] flex flex-col items-center justify-center gap-1 rounded-xl bg-[#F4FAF6] dark:bg-slate-800/70 py-1.5 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-emerald-100/70 dark:hover:bg-slate-800 cursor-pointer"
+                  className="min-h-[52px] sm:min-h-[48px] flex items-center sm:flex-col sm:justify-center gap-2.5 sm:gap-1 rounded-xl border border-emerald-900/10 dark:border-slate-700/80 bg-[#F4FAF6] dark:bg-slate-800/70 px-3 py-2 text-left sm:text-center hover:bg-emerald-100/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  <Settings className="h-4 w-4 text-slate-700 dark:text-slate-300" />
-                  Settings
+                  <span className="h-8 w-8 rounded-lg bg-white dark:bg-slate-900 border border-emerald-900/10 dark:border-slate-700 flex items-center justify-center shrink-0">
+                    <Settings className="h-4 w-4 text-slate-700 dark:text-slate-300" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold text-slate-900 dark:text-white truncate">Settings</span>
+                    <span className="block sm:hidden text-[10px] text-slate-500 dark:text-slate-400 truncate">Theme &amp; App</span>
+                  </span>
                 </button>
               </div>
             </section>
@@ -2902,7 +2922,7 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
                   {leaves.length === 0 ? (
                     <p className="text-xs text-slate-500 dark:text-slate-400">No leave requests submitted.</p>
                   ) : (
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-44 overflow-y-auto text-xs">
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-44 overflow-y-auto mm-thin-scroll pr-1 text-xs">
                       {leaves.map((lv) => (
                         <div key={lv.id} className="py-2 flex items-center justify-between gap-2">
                           <div>
@@ -3536,7 +3556,7 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
                     {tickets.length === 0 ? (
                       <p className="text-xs text-slate-500 dark:text-slate-400">No support tickets filed yet.</p>
                     ) : (
-                      <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-52 overflow-y-auto text-xs">
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-52 overflow-y-auto mm-thin-scroll pr-1 text-xs">
                         {tickets.map((t) => (
                           <div key={t.id} className="py-2.5 space-y-1">
                             <div className="flex items-center justify-between gap-2">
@@ -3635,7 +3655,7 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
                     {feedback.length === 0 ? (
                       <p className="text-xs text-slate-500 dark:text-slate-400">No ratings posted yet.</p>
                     ) : (
-                      <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-44 overflow-y-auto text-xs">
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-44 overflow-y-auto mm-thin-scroll pr-1 text-xs">
                         {feedback.slice(0, 6).map((fb) => (
                           <div key={fb.id} className="py-2 space-y-1">
                             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
@@ -3922,7 +3942,7 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
               </button>
             </div>
 
-            <div className="grid grid-cols-4 gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs font-semibold">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs font-semibold">
               {(
                 [
                   { id: 'ALL', label: 'All' },
@@ -3935,9 +3955,9 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setNotifFilter(tab.id)}
-                  className={`min-h-[34px] rounded-lg cursor-pointer ${
+                  className={`min-h-[38px] sm:min-h-[34px] rounded-lg cursor-pointer transition-colors ${
                     notifFilter === tab.id
-                      ? 'bg-[#1B5E3A] text-white'
+                      ? 'bg-[#1B5E3A] text-white shadow-2xs'
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >

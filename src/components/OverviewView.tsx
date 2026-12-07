@@ -579,7 +579,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       </div>
 
       {/* Executive 5-Card KPI Row */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <section className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3">
         <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2 shadow-xs">
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800 flex items-center justify-center text-[#1B5E3A] dark:text-emerald-400 shrink-0">
@@ -670,7 +670,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('attendance')}
-          className="text-left rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2 shadow-xs hover:border-[#1B5E3A]/40 transition-colors cursor-pointer sm:col-span-2 lg:col-span-1"
+          className="text-left rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2 shadow-xs hover:border-[#1B5E3A]/40 transition-colors cursor-pointer col-span-2 lg:col-span-1"
         >
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 rounded-xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-800 flex items-center justify-center text-teal-700 dark:text-teal-400 shrink-0">

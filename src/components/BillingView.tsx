@@ -826,11 +826,13 @@ export const BillingView: React.FC<BillingViewProps> = ({
 
       {/* Admin Pending Payment Proof Queue */}
       {isAdmin && pendingProofs.length > 0 && (
-        <section className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/60 dark:bg-amber-950/30 p-5 space-y-3">
-          <h3 className="font-display text-base font-bold text-amber-950 dark:text-amber-200">
-            Pending UTR Payment Proofs ({pendingProofs.length})
-          </h3>
-          <div className="divide-y divide-amber-200/70 dark:divide-amber-900/40">
+        <section className="rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/60 dark:bg-amber-950/30 overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-amber-200/80 dark:border-amber-900/50 bg-amber-100/60 dark:bg-amber-950/50">
+            <h3 className="font-display text-base font-bold text-amber-950 dark:text-amber-200">
+              Pending UTR Payment Proofs ({pendingProofs.length})
+            </h3>
+          </div>
+          <div className="annix-list-scroll px-5 divide-y divide-amber-200/70 dark:divide-amber-900/40">
             {pendingProofs.map((p) => (
               <div key={p.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="text-sm">
@@ -842,7 +844,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
                     {p.proofImageUrl && (
                       <>
                         {' · '}
-                        <a href={resolveApiUrl(p.proofImageUrl)} target="_blank" rel="noreferrer" className="text-teal-700 dark:text-emerald-400 underline">
+                        <a href={resolveApiUrl(p.proofImageUrl)} target="_blank" rel="noreferrer" className="text-[#1B5E3A] dark:text-emerald-400 underline">
                           View Screenshot
                         </a>
                       </>
@@ -854,7 +856,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
                     type="button"
                     disabled={savingAction}
                     onClick={() => void handleVerifyProof(p.id, 'APPROVE')}
-                    className="inline-flex items-center gap-1 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#1B5E3A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#14472B] cursor-pointer"
                   >
                     <Check className="h-3.5 w-3.5" /> Approve
                   </button>
@@ -874,137 +876,161 @@ export const BillingView: React.FC<BillingViewProps> = ({
       )}
 
       {/* Invoices Table */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-        <div>
-          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
-            {isAdmin ? `Monthly Billing & Rebates (${selectedMonth})` : 'Invoice Breakdown & Qualifying Streaks'}
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Click any row to inspect continuous-absence streaks (including streaks spanning from the prior month).
-          </p>
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
+              {isAdmin ? `Monthly Billing & Rebates (${selectedMonth})` : 'Invoice Breakdown & Qualifying Streaks'}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Click any row to inspect continuous-absence streaks (including streaks spanning from the prior month).
+            </p>
+          </div>
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            {invoices.length} invoice(s)
+          </span>
         </div>
 
         {invoices.length === 0 ? (
-          <p className="py-6 text-sm text-slate-500 dark:text-slate-400">No invoices generated for {selectedMonth} yet.</p>
+          <p className="py-8 px-5 text-sm text-slate-500 dark:text-slate-400">No invoices generated for {selectedMonth} yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-                  <th className="py-2.5 pr-4 font-medium">Member</th>
-                  <th className="py-2.5 pr-4 font-medium text-right">Base</th>
-                  <th className="py-2.5 pr-4 font-medium text-right">Rebate</th>
-                  <th className="py-2.5 pr-4 font-medium text-right">Extras</th>
-                  <th className="py-2.5 pr-4 font-medium text-right">Paid</th>
-                  <th className="py-2.5 pr-4 font-medium text-right">Net Payable</th>
-                  <th className="py-2.5 pr-4 font-medium">Status</th>
-                  {isAdmin && <th className="py-2.5 text-right font-medium">Record Pay</th>}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {invoices.map((inv) => {
-                  const isOpen = expandedInvoiceId === inv.id;
-                  const memberExtras = extras.filter((e) => e.memberId === inv.memberId);
-                  return (
-                    <React.Fragment key={inv.id}>
-                      <tr
-                        onClick={() => setExpandedInvoiceId(isOpen ? null : inv.id)}
-                        className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 cursor-pointer"
-                      >
-                        <td className="py-3 pr-4 font-medium text-slate-900 dark:text-white">
-                          {inv.memberName || 'Member'}
-                          <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
-                            {inv.streaks.length} streak(s) · {inv.rebateDays} rebate day(s)
-                          </span>
-                        </td>
-                        <td className="py-3 pr-4 text-right font-mono tabular-nums text-slate-900 dark:text-slate-100">{formatINR(inv.baseFee)}</td>
-                        <td className="py-3 pr-4 text-right font-mono tabular-nums text-teal-700 dark:text-emerald-400">
-                          −{formatINR(inv.rebateAmount)}
-                        </td>
-                        <td className="py-3 pr-4 text-right font-mono tabular-nums text-slate-900 dark:text-slate-100">+{formatINR(inv.extrasTotal)}</td>
-                        <td className="py-3 pr-4 text-right font-mono tabular-nums text-slate-900 dark:text-slate-100">{formatINR(inv.paidTotal)}</td>
-                        <td className="py-3 pr-4 text-right font-mono font-bold tabular-nums text-slate-900 dark:text-white">
-                          {formatINR(inv.netPayable)}
-                        </td>
-                        <td className="py-3 pr-4">
-                          <span
-                            className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                              inv.status === 'PAID'
-                                ? 'text-teal-700 dark:text-emerald-400'
-                                : inv.status === 'PARTIAL'
-                                  ? 'text-amber-700 dark:text-amber-400'
-                                  : 'text-rose-700 dark:text-rose-400'
-                            }`}
-                          >
-                            {inv.locked && <Lock className="h-3 w-3" />}
-                            {inv.status}
-                          </span>
-                        </td>
-                        {isAdmin && (
-                          <td className="py-3 text-right" onClick={(e) => e.stopPropagation()}>
-                            {inv.netPayable > 0 ? (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOfflineModalMemberId(inv.memberId);
-                                  setOfflineAmount(String(inv.netPayable));
-                                }}
-                                className="rounded-md border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                              >
-                                Log Cash/UPI
-                              </button>
-                            ) : (
-                              <span className="text-xs text-slate-400 dark:text-slate-500">Settled</span>
-                            )}
-                          </td>
-                        )}
-                      </tr>
-                      {isOpen && (
-                        <tr className="bg-slate-50/70 dark:bg-slate-800/50">
-                          <td colSpan={isAdmin ? 8 : 7} className="px-4 py-3 text-xs text-slate-700 dark:text-slate-300 space-y-2">
-                            <div>
-                              <strong>Qualifying Absence Streaks:</strong>{' '}
-                              {inv.streaks.length === 0 ? (
-                                <span className="text-slate-500 dark:text-slate-400">None meeting threshold this month.</span>
-                              ) : (
-                                <ul className="mt-1 space-y-1 list-disc pl-4 font-mono">
-                                  {inv.streaks.map((s, idx) => (
-                                    <li key={idx}>
-                                      {s.startDate} to {s.endDate} ({s.totalAbsentDays} continuous absent days →{' '}
-                                      {s.daysAllocatedToMonth} day(s) allocated to {inv.month} = −{formatINR(s.amountInMonth)})
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
-                            </div>
-                            {memberExtras.length > 0 && (
-                              <div>
-                                <strong>Extra Charges:</strong>{' '}
-                                {memberExtras.map((e) => `${e.description} (${formatINR(e.amount)})`).join(' · ')}
+          <>
+            <div className="annix-table-scroll">
+              <table className="annix-excel-table text-left text-xs">
+                <thead>
+                  <tr className="text-slate-600 dark:text-slate-300">
+                    <th className="py-2.5 px-4 font-semibold annix-sticky-col min-w-[210px]">Member</th>
+                    <th className="py-2.5 px-4 font-semibold text-right min-w-[100px]">Base</th>
+                    <th className="py-2.5 px-4 font-semibold text-right min-w-[105px]">Rebate</th>
+                    <th className="py-2.5 px-4 font-semibold text-right min-w-[100px]">Extras</th>
+                    <th className="py-2.5 px-4 font-semibold text-right min-w-[100px]">Paid</th>
+                    <th className="py-2.5 px-4 font-semibold text-right min-w-[115px]">Net Payable</th>
+                    <th className="py-2.5 px-4 font-semibold min-w-[100px]">Status</th>
+                    {isAdmin && <th className="py-2.5 px-4 text-right font-semibold min-w-[130px]">Record Pay</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {invoices.map((inv) => {
+                    const isOpen = expandedInvoiceId === inv.id;
+                    const memberExtras = extras.filter((e) => e.memberId === inv.memberId);
+                    const memberDisplay = inv.memberName || 'Member';
+                    return (
+                      <React.Fragment key={inv.id}>
+                        <tr
+                          onClick={() => setExpandedInvoiceId(isOpen ? null : inv.id)}
+                          className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 cursor-pointer transition-colors"
+                        >
+                          <td className="py-3 px-4 font-medium text-slate-900 dark:text-white annix-sticky-col">
+                            <div className="flex items-center gap-2.5">
+                              <span className="h-7 w-7 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-[#1B5E3A] dark:text-emerald-300 font-display text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                                {memberDisplay.slice(0, 1).toUpperCase()}
+                              </span>
+                              <div className="min-w-0">
+                                <span className="block font-semibold text-slate-900 dark:text-white">{memberDisplay}</span>
+                                <span className="block text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                                  {inv.streaks.length} streak(s) · {inv.rebateDays} rebate day(s)
+                                </span>
                               </div>
-                            )}
+                            </div>
                           </td>
+                          <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-900 dark:text-slate-100">{formatINR(inv.baseFee)}</td>
+                          <td className="py-3 px-4 text-right font-mono tabular-nums text-[#1B5E3A] dark:text-emerald-400">
+                            −{formatINR(inv.rebateAmount)}
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-900 dark:text-slate-100">+{formatINR(inv.extrasTotal)}</td>
+                          <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-900 dark:text-slate-100">{formatINR(inv.paidTotal)}</td>
+                          <td className="py-3 px-4 text-right font-mono font-bold tabular-nums text-slate-900 dark:text-white">
+                            {formatINR(inv.netPayable)}
+                          </td>
+                          <td className="py-3 px-4">
+                            <span
+                              className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                                inv.status === 'PAID'
+                                  ? 'text-[#1B5E3A] dark:text-emerald-400'
+                                  : inv.status === 'PARTIAL'
+                                    ? 'text-amber-700 dark:text-amber-400'
+                                    : 'text-rose-700 dark:text-rose-400'
+                              }`}
+                            >
+                              {inv.locked && <Lock className="h-3 w-3" />}
+                              {inv.status}
+                            </span>
+                          </td>
+                          {isAdmin && (
+                            <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                              {inv.netPayable > 0 ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOfflineModalMemberId(inv.memberId);
+                                    setOfflineAmount(String(inv.netPayable));
+                                  }}
+                                  className="rounded-md border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                                >
+                                  Log Cash/UPI
+                                </button>
+                              ) : (
+                                <span className="text-xs text-slate-400 dark:text-slate-500">Settled</span>
+                              )}
+                            </td>
+                          )}
                         </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        {isOpen && (
+                          <tr className="bg-slate-50/70 dark:bg-slate-800/50">
+                            <td colSpan={isAdmin ? 8 : 7} className="px-4 py-3 text-xs text-slate-700 dark:text-slate-300 space-y-2">
+                              <div>
+                                <strong>Qualifying Absence Streaks:</strong>{' '}
+                                {inv.streaks.length === 0 ? (
+                                  <span className="text-slate-500 dark:text-slate-400">None meeting threshold this month.</span>
+                                ) : (
+                                  <ul className="mt-1 space-y-1 list-disc pl-4 font-mono">
+                                    {inv.streaks.map((s, idx) => (
+                                      <li key={idx}>
+                                        {s.startDate} to {s.endDate} ({s.totalAbsentDays} continuous absent days →{' '}
+                                        {s.daysAllocatedToMonth} day(s) allocated to {inv.month} = −{formatINR(s.amountInMonth)})
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </div>
+                              {memberExtras.length > 0 && (
+                                <div>
+                                  <strong>Extra Charges:</strong>{' '}
+                                  {memberExtras.map((e) => `${e.description} (${formatINR(e.amount)})`).join(' · ')}
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div className="px-5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between text-[11.5px] text-slate-500 dark:text-slate-400">
+              <span>
+                Showing <strong className="text-slate-800 dark:text-slate-200 tabular-nums">{invoices.length}</strong> member ledgers ({selectedMonth})
+              </span>
+              <span className="font-mono text-[11px]">Locked header &amp; member column</span>
+            </div>
+          </>
         )}
       </section>
 
       {/* Payment Receipts History */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-        <div className="flex items-center gap-2">
-          <Receipt className="h-4 w-4 text-slate-600 dark:text-slate-300" />
-          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Payment Receipts &amp; History</h3>
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Receipt className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
+            <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Payment Receipts &amp; History</h3>
+          </div>
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">{payments.length} receipts</span>
         </div>
         {payments.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">No payments logged yet.</p>
+          <p className="p-5 text-sm text-slate-500 dark:text-slate-400">No payments logged yet.</p>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="annix-list-scroll px-5 divide-y divide-slate-100 dark:divide-slate-800">
             {payments.map((p) => (
               <div key={p.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
                 <div>
@@ -1020,7 +1046,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
                   <span
                     className={`text-xs font-semibold ${
                       p.status === 'VERIFIED'
-                        ? 'text-teal-700 dark:text-emerald-400'
+                        ? 'text-[#1B5E3A] dark:text-emerald-400'
                         : p.status === 'REJECTED'
                           ? 'text-rose-700 dark:text-rose-400'
                           : 'text-amber-700 dark:text-amber-400'

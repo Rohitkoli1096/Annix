@@ -151,6 +151,7 @@ export default function App() {
 
   const [showQuickStats, setShowQuickStats] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [sidebarQuery, setSidebarQuery] = useState('');
   const [sidebarHidden, setSidebarHidden] = useState<boolean>(() => {
     try {
       return localStorage.getItem('messmate_sidebar_hidden') === 'true';
@@ -763,17 +764,41 @@ export default function App() {
       : 100
     : 0;
 
+  const activeNavItem = navItems.find((item) => item.id === activeTab);
+  const sq = sidebarQuery.trim().toLowerCase();
+  const sidebarGroups: Array<{ label: string; items: typeof navItems }> = [
+    {
+      label: 'Overview',
+      items: navItems.filter((i) => i.id === 'overview'),
+    },
+    {
+      label: 'Operations',
+      items: navItems.filter((i) => i.id === 'menu' || i.id === 'attendance' || i.id === 'members'),
+    },
+    {
+      label: 'Finance & Platform',
+      items: navItems.filter(
+        (i) => i.id === 'billing' || i.id === 'expenses' || i.id === 'insights' || i.id === 'subscription' || i.id === 'settings'
+      ),
+    },
+  ]
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((item) => !sq || item.label.toLowerCase().includes(sq)),
+    }))
+    .filter((g) => g.items.length > 0);
+
   return (
     <div
       style={isDesktopViewport ? { zoom: 0.8 } : undefined}
       className={`${
-        isDesktopViewport ? 'min-h-[125vh]' : 'min-h-screen'
-      } bg-[#F7FAF8] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex transition-colors duration-200`}
+        isDesktopViewport ? 'lg:h-[125dvh]' : 'lg:h-dvh'
+      } min-h-screen lg:overflow-hidden bg-[#F7FAF8] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex transition-colors duration-200`}
     >
-      {/* Collapsible Desktop Sidebar */}
+      {/* Fixed-Size Desktop Sidebar */}
       {!sidebarHidden && (
-        <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-emerald-950/10 dark:border-slate-800 bg-white dark:bg-slate-900 z-30">
-          <div className="h-14 px-5 flex items-center justify-between border-b border-emerald-950/10 dark:border-slate-800">
+        <aside className="hidden lg:flex lg:w-64 shrink-0 lg:h-full lg:flex-col border-r border-emerald-950/10 dark:border-slate-800 bg-white dark:bg-slate-900 z-30">
+          <div className="h-14 px-5 flex items-center justify-between border-b border-emerald-950/10 dark:border-slate-800 shrink-0">
             <BrandMark size="md" variant={theme === 'dark' ? 'inverted' : 'default'} />
             <button
               type="button"
@@ -786,8 +811,8 @@ export default function App() {
             </button>
           </div>
 
-          <div className="px-4 py-3.5 border-b border-emerald-950/10 dark:border-slate-800">
-            <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50/70 dark:bg-slate-800/80 border border-emerald-900/10 dark:border-slate-700 px-3 py-2.5">
+          <div className="px-4 py-3 border-b border-emerald-950/10 dark:border-slate-800 space-y-2.5 shrink-0">
+            <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50/70 dark:bg-slate-800/80 border border-emerald-900/10 dark:border-slate-700 px-3 py-2">
               <div className="h-8 w-8 rounded-lg bg-[#1B5E3A] text-white flex items-center justify-center text-xs font-bold shrink-0">
                 {(messConfig?.name || 'M').slice(0, 1).toUpperCase()}
               </div>
@@ -800,33 +825,65 @@ export default function App() {
                 </p>
               </div>
             </div>
+
+            <div className="relative">
+              <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+              <input
+                type="text"
+                value={sidebarQuery}
+                onChange={(e) => setSidebarQuery(e.target.value)}
+                placeholder="Search menu..."
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-[#F7FAF8] dark:bg-slate-800/70 pl-8 pr-7 py-1.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#1B5E3A] focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
+              />
+              {sidebarQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSidebarQuery('')}
+                  className="absolute right-2 top-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  aria-label="Clear menu search"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           </div>
 
-          <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[#1B5E3A] text-white font-semibold shadow-sm'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-[#F1F8F4] dark:hover:bg-slate-800 hover:text-[#1B5E3A] dark:hover:text-emerald-300'
-                  }`}
-                >
-                  <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-slate-400 dark:text-slate-500'}`} />
-                  <span className="truncate">{item.label}</span>
-                </button>
-              );
-            })}
+          <nav className="flex-1 min-h-0 px-3 py-3 overflow-y-auto mm-thin-scroll space-y-4">
+            {sidebarGroups.length === 0 ? (
+              <p className="px-3 py-4 text-xs text-slate-400 dark:text-slate-500">No menu sections match.</p>
+            ) : (
+              sidebarGroups.map((group) => (
+                <div key={group.label} className="space-y-1">
+                  <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    {group.label}
+                  </p>
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveTab(item.id)}
+                        className={`w-full flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#1B5E3A] text-white font-semibold shadow-sm'
+                            : 'text-slate-600 dark:text-slate-300 hover:bg-[#F1F8F4] dark:hover:bg-slate-800 hover:text-[#1B5E3A] dark:hover:text-emerald-300'
+                        }`}
+                      >
+                        <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-slate-400 dark:text-slate-500'}`} />
+                        <span className="truncate">{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))
+            )}
           </nav>
 
-          <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="p-3.5 border-t border-slate-200 dark:border-slate-800 space-y-2.5 shrink-0">
             {seatStats && (
-              <div className="rounded-xl bg-[#F4FAF6] dark:bg-slate-800/80 border border-emerald-900/10 dark:border-slate-700 p-3.5 text-xs space-y-2.5">
+              <div className="rounded-xl bg-[#F4FAF6] dark:bg-slate-800/80 border border-emerald-900/10 dark:border-slate-700 p-3 text-xs space-y-2">
                 <div className="flex justify-between items-center text-slate-600 dark:text-slate-300">
                   <span className="font-semibold">Active Seats</span>
                   <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
@@ -858,7 +915,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('subscription')}
-                    className="w-full min-h-[34px] rounded-lg bg-[#1B5E3A] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#14472B] transition-colors cursor-pointer"
+                    className="w-full min-h-[32px] rounded-lg bg-[#1B5E3A] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#14472B] transition-colors cursor-pointer"
                   >
                     {seatStats.subscriptionPlanId === 'FREE' ? 'Upgrade Plan' : 'Manage Plan & GST'}
                   </button>
@@ -866,7 +923,7 @@ export default function App() {
               </div>
             )}
 
-            <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="flex items-center justify-between gap-2 pt-0.5">
               <button
                 type="button"
                 onClick={openProfileModal}
@@ -892,14 +949,14 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 title="Sign out"
                 aria-label="Sign out"
               >
                 <LogOut className="h-4 w-4" />
               </button>
             </div>
-            <p className="pt-1 text-center text-[10px] font-medium text-slate-400 dark:text-slate-500">
+            <p className="text-center text-[10px] font-medium text-slate-400 dark:text-slate-500">
               Handcrafted by Rohit Koli
             </p>
           </div>
@@ -907,11 +964,11 @@ export default function App() {
       )}
 
       {/* Main Content Shell */}
-      <div className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-200 ${sidebarHidden ? 'lg:pl-0' : 'lg:pl-64'}`}>
-        {/* Sticky Top Workspace Bar */}
-        <header className="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md pt-safe">
+      <div className="flex-1 min-w-0 flex flex-col lg:h-full lg:overflow-hidden">
+        {/* Top Workspace Header */}
+        <header className="shrink-0 sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md pt-safe">
           <div className="h-12 lg:h-14 px-3.5 lg:px-6 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0 flex-1 max-w-lg">
+            <div className="flex items-center gap-3 min-w-0 flex-1 max-w-2xl">
               {/* Desktop Sidebar Show/Hide Toggle */}
               <button
                 type="button"
@@ -923,7 +980,7 @@ export default function App() {
                 {sidebarHidden ? (
                   <>
                     <PanelLeftOpen className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
-                    <span>Show Sidebar</span>
+                    <span>Menu</span>
                   </>
                 ) : (
                   <PanelLeftClose className="h-4 w-4 text-slate-500 dark:text-slate-400" />
@@ -934,8 +991,19 @@ export default function App() {
                 <BrandMark size="sm" variant={theme === 'dark' ? 'inverted' : 'default'} />
               </span>
 
+              <div className="hidden lg:block min-w-0 pr-2 border-r border-slate-200 dark:border-slate-800">
+                <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1.5">
+                  <span className="text-slate-400 dark:text-slate-500">Dashboard</span>
+                  <span className="text-slate-300 dark:text-slate-600">&rsaquo;</span>
+                  <span className="text-[#1B5E3A] dark:text-emerald-400 font-bold">{activeNavItem?.label || 'Overview'}</span>
+                </p>
+                <p className="font-mono text-[10px] text-slate-400 dark:text-slate-500 truncate tabular-nums">
+                  {todayIST || 'Today'} · {currentTimeIST || 'Live'} IST
+                </p>
+              </div>
+
               {/* Global Search + Ctrl+K Command Palette Trigger */}
-              <div className="relative hidden sm:block flex-1">
+              <div className="relative hidden sm:block flex-1 max-w-sm">
                 <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
                 <input
                   type="text"
@@ -1228,8 +1296,9 @@ export default function App() {
           {loading && <div className="h-0.5 w-full mm-top-loader" aria-hidden="true" />}
         </header>
 
-        {/* Main Viewport */}
-        <main className="flex-1 px-3.5 py-4 lg:px-6 lg:py-5 max-w-[1440px] w-full mx-auto pb-20 lg:pb-8">
+        {/* Independently Scrollable Main Viewport */}
+        <main className="flex-1 min-h-0 lg:overflow-y-auto mm-thin-scroll px-3.5 py-4 lg:px-6 lg:py-5 w-full pb-20 lg:pb-8">
+          <div className="max-w-[1440px] w-full mx-auto">
 
           {loadError && (
             <div className="mb-4 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-sm text-rose-800 dark:text-rose-200">
@@ -1388,6 +1457,7 @@ export default function App() {
               )}
             </div>
           ) : null}
+          </div>
         </main>
       </div>
 

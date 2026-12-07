@@ -641,7 +641,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <Clock className="h-3.5 w-3.5 text-teal-700 dark:text-emerald-400" />
             <span>Meal Booking Cut-offs &amp; Serving Windows (IST)</span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Lunch Booking Cut-off</label>
               <input
@@ -678,7 +678,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
               />
             </div>
-            <div>
+            <div className="col-span-2 lg:col-span-1">
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Guest Plate Rate (INR)</label>
               <input
                 type="number"
@@ -708,7 +708,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Min Continuous Absent Days
@@ -1304,29 +1304,34 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Recent WhatsApp Dispatch Log</h3>
-          {waLogsErr ? (
-            <p className="text-xs text-rose-600 dark:text-rose-400">{waLogsErr}</p>
-          ) : waLogs.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400">No WhatsApp dispatches triggered yet.</p>
-          ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs max-h-64 overflow-y-auto">
-              {waLogs.slice(0, 10).map((log) => (
-                <div key={log.id} className="py-2">
-                  <div className="flex justify-between font-medium text-slate-800 dark:text-slate-200">
-                    <span>
-                      {log.memberName} ({log.event})
-                    </span>
-                    <span className={log.status === 'SENT' ? 'text-teal-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}>
-                      {log.status}
-                    </span>
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col">
+          <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 flex items-center justify-between gap-2 shrink-0">
+            <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Recent WhatsApp Dispatch Log</h3>
+            <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">{waLogs.length}</span>
+          </div>
+          <div className="p-5">
+            {waLogsErr ? (
+              <p className="text-xs text-rose-600 dark:text-rose-400">{waLogsErr}</p>
+            ) : waLogs.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400">No WhatsApp dispatches triggered yet.</p>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs max-h-64 overflow-y-auto mm-thin-scroll pr-1">
+                {waLogs.slice(0, 10).map((log) => (
+                  <div key={log.id} className="py-2">
+                    <div className="flex justify-between font-medium text-slate-800 dark:text-slate-200">
+                      <span>
+                        {log.memberName} ({log.event})
+                      </span>
+                      <span className={log.status === 'SENT' ? 'text-teal-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}>
+                        {log.status}
+                      </span>
+                    </div>
+                    <p className="text-slate-500 dark:text-slate-400 mt-0.5">{log.detail}</p>
                   </div>
-                  <p className="text-slate-500 dark:text-slate-400 mt-0.5">{log.detail}</p>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -1383,36 +1388,41 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </form>
         </div>
 
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Recent Email Dispatch Log</h3>
-          {emailLogsErr ? (
-            <p className="text-xs text-rose-600 dark:text-rose-400">{emailLogsErr}</p>
-          ) : emailLogs.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400">No emails dispatched yet.</p>
-          ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs max-h-64 overflow-y-auto">
-              {emailLogs.slice(0, 12).map((log) => (
-                <div key={log.id} className="py-2">
-                  <div className="flex justify-between gap-2 font-medium text-slate-800 dark:text-slate-200">
-                    <span className="truncate">
-                      {log.recipientEmail} · {log.event}
-                    </span>
-                    <span
-                      className={
-                        log.status === 'SENT'
-                          ? 'text-teal-700 dark:text-emerald-400 shrink-0'
-                          : 'text-amber-700 dark:text-amber-400 shrink-0'
-                      }
-                    >
-                      {log.status}
-                    </span>
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col">
+          <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 flex items-center justify-between gap-2 shrink-0">
+            <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Recent Email Dispatch Log</h3>
+            <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">{emailLogs.length}</span>
+          </div>
+          <div className="p-5">
+            {emailLogsErr ? (
+              <p className="text-xs text-rose-600 dark:text-rose-400">{emailLogsErr}</p>
+            ) : emailLogs.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400">No emails dispatched yet.</p>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs max-h-64 overflow-y-auto mm-thin-scroll pr-1">
+                {emailLogs.slice(0, 12).map((log) => (
+                  <div key={log.id} className="py-2">
+                    <div className="flex justify-between gap-2 font-medium text-slate-800 dark:text-slate-200">
+                      <span className="truncate">
+                        {log.recipientEmail} · {log.event}
+                      </span>
+                      <span
+                        className={
+                          log.status === 'SENT'
+                            ? 'text-teal-700 dark:text-emerald-400 shrink-0'
+                            : 'text-amber-700 dark:text-amber-400 shrink-0'
+                        }
+                      >
+                        {log.status}
+                      </span>
+                    </div>
+                    <p className="text-slate-500 dark:text-slate-400 mt-0.5 truncate">{log.subject}</p>
+                    {log.detail && <p className="text-[11px] text-slate-400 mt-0.5">{log.detail}</p>}
                   </div>
-                  <p className="text-slate-500 dark:text-slate-400 mt-0.5 truncate">{log.subject}</p>
-                  {log.detail && <p className="text-[11px] text-slate-400 mt-0.5">{log.detail}</p>}
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
         </>

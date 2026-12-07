@@ -654,8 +654,8 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
 
       {/* NEW FEATURE: Live Tiffin / Parcel Kitchen Dispatch Queue */}
       {isAdminOrStaff && (
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span className="h-9 w-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
                 <Package className="h-4 w-4" />
@@ -670,7 +670,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
               </div>
             </div>
 
-            <div className="inline-flex flex-wrap gap-1 rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs font-semibold">
+            <div className="inline-flex flex-wrap gap-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-1 text-xs font-semibold">
               {(['ALL', 'REQUESTED', 'PACKED', 'PICKED_UP'] as const).map((st) => (
                 <button
                   key={st}
@@ -678,7 +678,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
                   onClick={() => setParcelFilter(st)}
                   className={`rounded-lg px-2.5 py-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     parcelFilter === st
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                      ? 'bg-[#1B5E3A] text-white'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -688,91 +688,93 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
             </div>
           </div>
 
-          {filteredParcels.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-slate-200 dark:border-slate-700 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
-              No tiffin / parcel orders in this queue for {formatShortDate(selectedDate)}.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-              {filteredParcels.map((p) => {
-                const status = p.parcelStatus ?? 'REQUESTED';
-                return (
-                  <div
-                    key={p.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 flex flex-col justify-between gap-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[#1B5E3A] dark:text-emerald-400">
-                            {p.parcelCode || 'TIF-BOX'}
-                          </span>
-                          <span className="rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 dark:text-slate-300">
-                            {p.mealType}
-                          </span>
+          <div className="p-5">
+            {filteredParcels.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-slate-200 dark:border-slate-700 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+                No tiffin / parcel orders in this queue for {formatShortDate(selectedDate)}.
+              </p>
+            ) : (
+              <div className="annix-list-scroll pr-1 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                {filteredParcels.map((p) => {
+                  const status = p.parcelStatus ?? 'REQUESTED';
+                  return (
+                    <div
+                      key={p.id}
+                      className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 flex flex-col justify-between gap-3"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs font-bold text-[#1B5E3A] dark:text-emerald-400">
+                              {p.parcelCode || 'TIF-BOX'}
+                            </span>
+                            <span className="rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+                              {p.mealType}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
+                            {p.memberName || 'Member'}{' '}
+                            <span className="font-mono text-xs font-normal text-slate-500 dark:text-slate-400">
+                              ({p.memberCode || 'MM'})
+                            </span>
+                          </p>
+                          {p.parcelNote && (
+                            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Note: {p.parcelNote}</p>
+                          )}
                         </div>
-                        <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
-                          {p.memberName || 'Member'}{' '}
-                          <span className="font-mono text-xs font-normal text-slate-500 dark:text-slate-400">
-                            ({p.memberCode || 'MM'})
-                          </span>
-                        </p>
-                        {p.parcelNote && (
-                          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Note: {p.parcelNote}</p>
-                        )}
+
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap shrink-0 ${
+                            status === 'PICKED_UP'
+                              ? 'bg-emerald-100 text-[#1B5E3A] dark:bg-emerald-950/70 dark:text-emerald-300'
+                              : status === 'PACKED'
+                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
+                                : 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300'
+                          }`}
+                        >
+                          {status.replace('_', ' ')}
+                        </span>
                       </div>
 
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap shrink-0 ${
-                          status === 'PICKED_UP'
-                            ? 'bg-emerald-100 text-[#1B5E3A] dark:bg-emerald-950/70 dark:text-emerald-300'
-                            : status === 'PACKED'
-                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
-                              : 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300'
-                        }`}
-                      >
-                        {status.replace('_', ' ')}
-                      </span>
+                      <div className="flex items-center gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-700">
+                        {status === 'REQUESTED' && (
+                          <button
+                            type="button"
+                            disabled={parcelBusyId === p.id}
+                            onClick={() => void handleParcelStatus(p.id, 'PACKED')}
+                            className="flex-1 rounded-lg bg-amber-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                          >
+                            Mark Packed
+                          </button>
+                        )}
+                        {status !== 'PICKED_UP' && (
+                          <button
+                            type="button"
+                            disabled={parcelBusyId === p.id}
+                            onClick={() => void handleParcelStatus(p.id, 'PICKED_UP')}
+                            className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-[#1B5E3A] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#14472B] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Mark Picked Up
+                          </button>
+                        )}
+                        {status === 'PICKED_UP' && (
+                          <button
+                            type="button"
+                            disabled={parcelBusyId === p.id}
+                            onClick={() => void handleParcelStatus(p.id, 'PACKED')}
+                            className="flex-1 rounded-lg border border-slate-300 dark:border-slate-600 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 cursor-pointer"
+                          >
+                            Reopen as Packed
+                          </button>
+                        )}
+                      </div>
                     </div>
-
-                    <div className="flex items-center gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-700">
-                      {status === 'REQUESTED' && (
-                        <button
-                          type="button"
-                          disabled={parcelBusyId === p.id}
-                          onClick={() => void handleParcelStatus(p.id, 'PACKED')}
-                          className="flex-1 rounded-lg bg-amber-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50 cursor-pointer whitespace-nowrap"
-                        >
-                          Mark Packed
-                        </button>
-                      )}
-                      {status !== 'PICKED_UP' && (
-                        <button
-                          type="button"
-                          disabled={parcelBusyId === p.id}
-                          onClick={() => void handleParcelStatus(p.id, 'PICKED_UP')}
-                          className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-[#1B5E3A] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#14472B] disabled:opacity-50 cursor-pointer whitespace-nowrap"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Mark Picked Up
-                        </button>
-                      )}
-                      {status === 'PICKED_UP' && (
-                        <button
-                          type="button"
-                          disabled={parcelBusyId === p.id}
-                          onClick={() => void handleParcelStatus(p.id, 'PACKED')}
-                          className="flex-1 rounded-lg border border-slate-300 dark:border-slate-600 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 cursor-pointer"
-                        >
-                          Reopen as Packed
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </section>
       )}
 
@@ -837,8 +839,8 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
       )}
 
       {/* Daily Attendance Sheet */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-slate-900">
           <div>
             <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
               {isAdminOrStaff ? `Daily Attendance Sheet — ${formatShortDate(selectedDate)}` : 'My Attendance History'}
@@ -854,7 +856,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
                 type="date"
                 value={selectedDate}
                 onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
-                className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs text-slate-800 dark:text-slate-100"
+                className="rounded-xl border border-slate-300 dark:border-slate-700 bg-[#F7FAF8] dark:bg-slate-800 px-3 py-2 font-mono text-xs text-slate-800 dark:text-slate-100"
               />
               <button
                 type="button"
@@ -948,152 +950,172 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
 
         {isAdminOrStaff ? (
           <>
-            <div className="relative max-w-sm">
-              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search name, Pass ID (MM-...), room..."
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
-              />
+            <div className="px-5 py-3 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex flex-wrap items-center justify-between gap-3">
+              <div className="relative flex-1 min-w-[220px] max-w-sm">
+                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search name, Pass ID (MM-...), room..."
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-[#1B5E3A] focus:outline-none"
+                />
+              </div>
+              <span className="text-[11.5px] text-slate-500 dark:text-slate-400 font-medium tabular-nums">
+                {filteredMembers.length} active roster members
+              </span>
             </div>
 
             {filteredMembers.length === 0 ? (
-              <p className="py-6 text-sm text-slate-500 dark:text-slate-400">
+              <p className="py-8 px-5 text-sm text-slate-500 dark:text-slate-400">
                 No active members found. Add members in the Members tab to start tracking attendance.
               </p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-                      <th className="py-2.5 pr-4 font-medium">Member</th>
-                      <th className="py-2.5 pr-4 font-medium">Pass ID</th>
-                      <th className="py-2.5 pr-4 font-medium">Room</th>
-                      <th className="py-2.5 pr-4 font-medium">Status</th>
-                      <th className="py-2.5 pr-4 font-medium">Shifts</th>
-                      <th className="py-2.5 text-right font-medium">Override</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {filteredMembers.map((m) => {
-                      const rec = attendance.find((a) => a.memberId === m.id && a.date === selectedDate);
-                      const statusLabel = rec?.status ?? 'UNMARKED';
-                      return (
-                        <tr key={m.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                          <td className="py-3 pr-4">
-                            <p className="font-medium text-slate-900 dark:text-white">{m.name}</p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">{m.dietaryPreference}</p>
-                          </td>
-                          <td className="py-3 pr-4 font-mono text-xs text-slate-700 dark:text-slate-300">{m.memberCode}</td>
-                          <td className="py-3 pr-4 text-xs text-slate-600 dark:text-slate-400">{m.roomOrHostel || '—'}</td>
-                          <td className="py-3 pr-4">
-                            <span
-                              className={`text-xs font-semibold ${
-                                statusLabel === 'PRESENT'
-                                  ? 'text-teal-700 dark:text-emerald-400'
-                                  : statusLabel === 'ABSENT'
-                                    ? 'text-rose-700 dark:text-rose-400'
-                                    : statusLabel === 'ON_LEAVE'
-                                      ? 'text-amber-700 dark:text-amber-400'
-                                      : 'text-slate-400'
-                              }`}
-                            >
-                              {statusLabel}
-                            </span>
-                            {rec?.source && <span className="ml-1.5 text-xs text-slate-400">· {rec.source}</span>}
-                          </td>
-                          <td className="py-3 pr-4 font-mono text-xs text-slate-700 dark:text-slate-300 space-y-1">
-                            {rec?.lunchCheckIn ? (
-                              <div className="flex items-center gap-1.5">
-                                <span>
-                                  L: {formatISTClock(rec.lunchCheckIn.checkedInAt)}
-                                  {rec.lunchCheckIn.checkedOutAt
-                                    ? `→${formatISTClock(rec.lunchCheckIn.checkedOutAt)}`
-                                    : ' (In)'}
+              <>
+                <div className="annix-table-scroll">
+                  <table className="annix-excel-table text-left text-xs">
+                    <thead>
+                      <tr className="text-slate-600 dark:text-slate-300">
+                        <th className="py-2.5 px-4 font-semibold annix-sticky-col min-w-[210px]">Member</th>
+                        <th className="py-2.5 px-4 font-semibold min-w-[110px]">Pass ID</th>
+                        <th className="py-2.5 px-4 font-semibold min-w-[110px]">Room</th>
+                        <th className="py-2.5 px-4 font-semibold min-w-[140px]">Status</th>
+                        <th className="py-2.5 px-4 font-semibold min-w-[180px]">Shifts</th>
+                        <th className="py-2.5 px-4 text-right font-semibold min-w-[220px]">Override</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredMembers.map((m) => {
+                        const rec = attendance.find((a) => a.memberId === m.id && a.date === selectedDate);
+                        const statusLabel = rec?.status ?? 'UNMARKED';
+                        return (
+                          <tr key={m.id} className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                            <td className="py-3 px-4 annix-sticky-col">
+                              <div className="flex items-center gap-2.5">
+                                <span className="h-7 w-7 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-[#1B5E3A] dark:text-emerald-300 font-display text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                                  {m.name.slice(0, 1).toUpperCase()}
                                 </span>
-                                {!rec.lunchCheckIn.checkedOutAt && (
-                                  <button
-                                    type="button"
-                                    onClick={() => void handleSingleCheckOut(m.id, 'LUNCH')}
-                                    className="rounded bg-slate-900 dark:bg-slate-700 px-1.5 py-0.5 text-[10px] font-sans font-semibold text-white hover:bg-slate-700 cursor-pointer"
-                                  >
-                                    Out
-                                  </button>
-                                )}
+                                <div className="min-w-0">
+                                  <p className="font-semibold text-slate-900 dark:text-white">{m.name}</p>
+                                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{m.dietaryPreference}</p>
+                                </div>
                               </div>
-                            ) : null}
-                            {rec?.dinnerCheckIn ? (
-                              <div className="flex items-center gap-1.5">
-                                <span>
-                                  D: {formatISTClock(rec.dinnerCheckIn.checkedInAt)}
-                                  {rec.dinnerCheckIn.checkedOutAt
-                                    ? `→${formatISTClock(rec.dinnerCheckIn.checkedOutAt)}`
-                                    : ' (In)'}
-                                </span>
-                                {!rec.dinnerCheckIn.checkedOutAt && (
-                                  <button
-                                    type="button"
-                                    onClick={() => void handleSingleCheckOut(m.id, 'DINNER')}
-                                    className="rounded bg-slate-900 dark:bg-slate-700 px-1.5 py-0.5 text-[10px] font-sans font-semibold text-white hover:bg-slate-700 cursor-pointer"
-                                  >
-                                    Out
-                                  </button>
-                                )}
-                              </div>
-                            ) : null}
-                            {!rec?.lunchCheckIn && !rec?.dinnerCheckIn && <span className="text-slate-400">—</span>}
-                          </td>
-                          <td className="py-3 text-right">
-                            <div className="inline-flex items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={() => void handleManualMark(m.id, 'PRESENT')}
-                                className={`rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                            </td>
+                            <td className="py-3 px-4 font-mono text-xs text-slate-700 dark:text-slate-300">{m.memberCode}</td>
+                            <td className="py-3 px-4 text-xs text-slate-600 dark:text-slate-400">{m.roomOrHostel || '—'}</td>
+                            <td className="py-3 px-4">
+                              <span
+                                className={`text-xs font-semibold ${
                                   statusLabel === 'PRESENT'
-                                    ? 'bg-teal-700 text-white'
-                                    : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                    ? 'text-[#1B5E3A] dark:text-emerald-400'
+                                    : statusLabel === 'ABSENT'
+                                      ? 'text-rose-700 dark:text-rose-400'
+                                      : statusLabel === 'ON_LEAVE'
+                                        ? 'text-amber-700 dark:text-amber-400'
+                                        : 'text-slate-400'
                                 }`}
                               >
-                                Present
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => void handleManualMark(m.id, 'ABSENT')}
-                                className={`rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
-                                  statusLabel === 'ABSENT'
-                                    ? 'bg-rose-600 text-white'
-                                    : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                                }`}
-                              >
-                                Absent
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => void handleManualMark(m.id, 'ON_LEAVE')}
-                                className={`rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
-                                  statusLabel === 'ON_LEAVE'
-                                    ? 'bg-amber-600 text-white'
-                                    : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                                }`}
-                              >
-                                Leave
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                                {statusLabel}
+                              </span>
+                              {rec?.source && <span className="ml-1.5 text-[11px] text-slate-400">· {rec.source}</span>}
+                            </td>
+                            <td className="py-3 px-4 font-mono text-xs text-slate-700 dark:text-slate-300 space-y-1">
+                              {rec?.lunchCheckIn ? (
+                                <div className="flex items-center gap-1.5">
+                                  <span>
+                                    L: {formatISTClock(rec.lunchCheckIn.checkedInAt)}
+                                    {rec.lunchCheckIn.checkedOutAt
+                                      ? `→${formatISTClock(rec.lunchCheckIn.checkedOutAt)}`
+                                      : ' (In)'}
+                                  </span>
+                                  {!rec.lunchCheckIn.checkedOutAt && (
+                                    <button
+                                      type="button"
+                                      onClick={() => void handleSingleCheckOut(m.id, 'LUNCH')}
+                                      className="rounded bg-slate-900 dark:bg-slate-700 px-1.5 py-0.5 text-[10px] font-sans font-semibold text-white hover:bg-slate-700 cursor-pointer"
+                                    >
+                                      Out
+                                    </button>
+                                  )}
+                                </div>
+                              ) : null}
+                              {rec?.dinnerCheckIn ? (
+                                <div className="flex items-center gap-1.5">
+                                  <span>
+                                    D: {formatISTClock(rec.dinnerCheckIn.checkedInAt)}
+                                    {rec.dinnerCheckIn.checkedOutAt
+                                      ? `→${formatISTClock(rec.dinnerCheckIn.checkedOutAt)}`
+                                      : ' (In)'}
+                                  </span>
+                                  {!rec.dinnerCheckIn.checkedOutAt && (
+                                    <button
+                                      type="button"
+                                      onClick={() => void handleSingleCheckOut(m.id, 'DINNER')}
+                                      className="rounded bg-slate-900 dark:bg-slate-700 px-1.5 py-0.5 text-[10px] font-sans font-semibold text-white hover:bg-slate-700 cursor-pointer"
+                                    >
+                                      Out
+                                    </button>
+                                  )}
+                                </div>
+                              ) : null}
+                              {!rec?.lunchCheckIn && !rec?.dinnerCheckIn && <span className="text-slate-400">—</span>}
+                            </td>
+                            <td className="py-3 px-4 text-right">
+                              <div className="inline-flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => void handleManualMark(m.id, 'PRESENT')}
+                                  className={`rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                                    statusLabel === 'PRESENT'
+                                      ? 'bg-[#1B5E3A] text-white'
+                                      : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                  }`}
+                                >
+                                  Present
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleManualMark(m.id, 'ABSENT')}
+                                  className={`rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                                    statusLabel === 'ABSENT'
+                                      ? 'bg-rose-600 text-white'
+                                      : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                  }`}
+                                >
+                                  Absent
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleManualMark(m.id, 'ON_LEAVE')}
+                                  className={`rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                                    statusLabel === 'ON_LEAVE'
+                                      ? 'bg-amber-600 text-white'
+                                      : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                  }`}
+                                >
+                                  Leave
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="px-5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between text-[11.5px] text-slate-500 dark:text-slate-400">
+                  <span>
+                    Showing <strong className="text-slate-800 dark:text-slate-200 tabular-nums">{filteredMembers.length}</strong> members for {formatShortDate(selectedDate)}
+                  </span>
+                  <span className="font-mono text-[11px]">Locked header &amp; member column</span>
+                </div>
+              </>
             )}
           </>
         ) : attendance.length === 0 ? (
-          <p className="py-4 text-sm text-slate-500 dark:text-slate-400">No attendance records recorded yet.</p>
+          <p className="py-8 px-5 text-sm text-slate-500 dark:text-slate-400">No attendance records recorded yet.</p>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="annix-list-scroll px-5 divide-y divide-slate-100 dark:divide-slate-800">
             {attendance.slice(0, 30).map((rec) => (
               <div key={rec.id} className="py-3 flex items-center justify-between text-sm">
                 <div>
@@ -1107,7 +1129,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
                   <span
                     className={`font-semibold ${
                       rec.status === 'PRESENT'
-                        ? 'text-teal-700 dark:text-emerald-400'
+                        ? 'text-[#1B5E3A] dark:text-emerald-400'
                         : rec.status === 'ABSENT'
                           ? 'text-rose-700 dark:text-rose-400'
                           : 'text-amber-700 dark:text-amber-400'
@@ -1171,12 +1193,15 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
           </div>
         )}
 
-        <div className={`${user.role === 'MEMBER' ? 'lg:col-span-7' : 'lg:col-span-6'} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5`}>
-          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Leave Requests</h3>
+        <div className={`${user.role === 'MEMBER' ? 'lg:col-span-7' : 'lg:col-span-6'} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden`}>
+          <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between">
+            <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Leave Requests</h3>
+            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">{leaves.length} total</span>
+          </div>
           {leaves.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">No leave requests submitted.</p>
+            <p className="p-5 text-sm text-slate-500 dark:text-slate-400">No leave requests submitted.</p>
           ) : (
-            <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="annix-list-scroll px-5 divide-y divide-slate-100 dark:divide-slate-800">
               {leaves.map((lv) => (
                 <div key={lv.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
@@ -1192,7 +1217,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
                     <span
                       className={`text-xs font-semibold ${
                         lv.status === 'APPROVED'
-                          ? 'text-teal-700 dark:text-emerald-400'
+                          ? 'text-[#1B5E3A] dark:text-emerald-400'
                           : lv.status === 'REJECTED'
                             ? 'text-rose-700 dark:text-rose-400'
                             : 'text-amber-700 dark:text-amber-400'
@@ -1205,7 +1230,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
                         <button
                           type="button"
                           onClick={() => void handleLeaveAction(lv.id, 'APPROVED')}
-                          className="inline-flex items-center gap-1 rounded-md bg-teal-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-md bg-[#1B5E3A] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#14472B] cursor-pointer"
                         >
                           <UserCheck className="h-3.5 w-3.5" /> Approve
                         </button>
@@ -1226,15 +1251,20 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
         </div>
 
         {isAdminOrStaff && (
-          <div className="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-            <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Guest Meal Plate Requests</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Approving adds the guest plate fee automatically to the member&apos;s monthly invoice.
-            </p>
+          <div className="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Guest Meal Plate Requests</h3>
+                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">{guestRequests.length} total</span>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Approving adds the guest plate fee automatically to the member&apos;s monthly invoice.
+              </p>
+            </div>
             {guestRequests.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">No guest plate requests yet.</p>
+              <p className="p-5 text-sm text-slate-500 dark:text-slate-400">No guest plate requests yet.</p>
             ) : (
-              <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="annix-list-scroll px-5 divide-y divide-slate-100 dark:divide-slate-800">
                 {guestRequests.map((g) => (
                   <div key={g.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
@@ -1250,7 +1280,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
                       <span
                         className={`text-xs font-semibold ${
                           g.status === 'APPROVED'
-                            ? 'text-teal-700 dark:text-emerald-400'
+                            ? 'text-[#1B5E3A] dark:text-emerald-400'
                             : g.status === 'REJECTED'
                               ? 'text-rose-700 dark:text-rose-400'
                               : 'text-amber-700 dark:text-amber-400'
@@ -1263,7 +1293,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
                           <button
                             type="button"
                             onClick={() => void handleGuestAction(g.id, 'APPROVED')}
-                            className="inline-flex items-center gap-1 rounded-md bg-teal-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-md bg-[#1B5E3A] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#14472B] cursor-pointer"
                           >
                             <UserCheck className="h-3.5 w-3.5" /> Approve
                           </button>

@@ -437,7 +437,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         return;
       }
     }
-    openDownloadFor(isIOS ? 'IOS' : 'ANDROID');
+    setInstallFeedback(
+      isIOS
+        ? 'Open Safari Share icon and tap "Add to Home Screen" → "Add".'
+        : 'Open your browser menu (⋮) or address bar install icon and select "Install app".'
+    );
   };
 
   const handleBootstrapAdmin = async (e: React.FormEvent) => {
@@ -2915,7 +2919,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                     </p>
                   </div>
 
-                  <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                  <div className="lg:col-span-8 grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
                     {[
                       {
                         icon: Users,
@@ -2955,25 +2959,25 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                       return (
                         <div
                           key={item.metric}
-                          className="rounded-2xl border border-white/12 bg-white/[0.05] backdrop-blur-xs p-5 flex flex-col justify-between gap-4 hover:bg-white/[0.08] transition-colors"
+                          className="rounded-2xl border border-white/12 bg-white/[0.05] backdrop-blur-xs p-3.5 sm:p-5 flex flex-col justify-between gap-3 sm:gap-4 hover:bg-white/[0.08] transition-colors"
                         >
-                          <div className="space-y-3">
-                            <span className="h-9 w-9 rounded-lg border border-white/15 bg-white/[0.06] flex items-center justify-center text-emerald-200">
-                              <TopIcon className="h-4.5 w-4.5" />
+                          <div className="space-y-2.5 sm:space-y-3">
+                            <span className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg border border-white/15 bg-white/[0.06] flex items-center justify-center text-emerald-200">
+                              <TopIcon className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                             </span>
                             <div>
-                              <p className="font-display text-xl sm:text-2xl font-extrabold text-white tracking-tight tabular-nums">
+                              <p className="font-display text-base sm:text-2xl font-extrabold text-white tracking-tight tabular-nums">
                                 {item.metric}
                               </p>
-                              <p className="text-xs font-medium text-emerald-100/90 mt-1 leading-snug">
+                              <p className="text-[11px] sm:text-xs font-medium text-emerald-100/90 mt-1 leading-snug">
                                 {item.line1}
                               </p>
-                              <p className="text-[11px] text-emerald-200/65 mt-0.5">{item.line2}</p>
+                              <p className="text-[10px] sm:text-[11px] text-emerald-200/65 mt-0.5">{item.line2}</p>
                             </div>
                           </div>
-                          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-100/90 pt-1 border-t border-white/10">
+                          <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold text-emerald-100/90 pt-1.5 border-t border-white/10">
                             <BadgeIcon className="h-3.5 w-3.5 text-[#D7E87A] shrink-0" />
-                            <span>{item.badgeText}</span>
+                            <span className="truncate">{item.badgeText}</span>
                           </div>
                         </div>
                       );
@@ -3389,7 +3393,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                   </p>
                 </div>
 
-                <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+                <div className="lg:col-span-8 grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4 items-stretch">
                   {/* Card 1: Website Owner */}
                   <div
                     onClick={() => {
@@ -3398,36 +3402,36 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                     }}
                     className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col justify-between shadow-xs hover:border-[#1B5E3A]/45 hover:shadow-md transition-all duration-200 cursor-pointer group"
                   >
-                    <div className="h-44 bg-gradient-to-br from-[#0B351E] via-[#134B2B] to-[#1A633A] p-3.5 flex flex-col justify-between">
+                    <div className="h-32 sm:h-44 bg-gradient-to-br from-[#0B351E] via-[#134B2B] to-[#1A633A] p-2.5 sm:p-3.5 flex flex-col justify-between overflow-hidden">
                       <div className="flex items-center justify-center text-emerald-300/60 pt-0.5">
-                        <Network className="h-4 w-4" />
+                        <Network className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </div>
-                      <div className="rounded-xl bg-white p-2.5 shadow-sm border border-emerald-950/10 space-y-1.5 text-[10px]">
+                      <div className="rounded-xl bg-white p-2 sm:p-2.5 shadow-sm border border-emerald-950/10 space-y-1 sm:space-y-1.5 text-[9px] sm:text-[10px]">
                         <div className="flex items-center justify-between font-bold text-slate-900 border-b border-slate-100 pb-1">
-                          <span>All Portals ({showcase?.totalMesses ?? status?.totalMesses ?? 1})</span>
-                          <Building2 className="h-3 w-3 text-[#1B5E3A]" />
+                          <span className="truncate">All Portals ({showcase?.totalMesses ?? status?.totalMesses ?? 1})</span>
+                          <Building2 className="h-3 w-3 text-[#1B5E3A] shrink-0" />
                         </div>
                         <div className="flex items-center justify-between text-slate-600 tabular-nums">
-                          <span>Free Seat Cap:</span>
+                          <span>Seat Cap:</span>
                           <span className="font-mono font-bold text-slate-900">{seatLimit}/mess</span>
                         </div>
-                        <div className="flex items-center justify-between text-slate-600">
+                        <div className="hidden sm:flex items-center justify-between text-slate-600">
                           <span>GST / Invoicing:</span>
                           <span className="font-semibold text-[#1B5E3A]">Enabled</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                      <div className="space-y-2">
-                        <span className="inline-block rounded bg-emerald-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#1B5E3A]">
-                          System Owner · Multi-Mess
+                    <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-3">
+                      <div className="space-y-1.5 sm:space-y-2">
+                        <span className="inline-block rounded bg-emerald-50 px-1.5 sm:px-2 py-0.5 text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider text-[#1B5E3A] truncate max-w-full">
+                          System Owner
                         </span>
-                        <h3 className="font-display text-sm font-extrabold text-slate-950">Website Owner</h3>
-                        <p className="text-[11.5px] text-slate-600 leading-relaxed">
+                        <h3 className="font-display text-xs sm:text-sm font-extrabold text-slate-950">Website Owner</h3>
+                        <p className="text-[11px] sm:text-[11.5px] text-slate-600 leading-relaxed line-clamp-3 sm:line-clamp-none">
                           Super Admin manages mess workspaces, ₹99/₹299 plans, global billing, GST invoices, and strict isolation with zero member data leakage.
                         </p>
-                        <ul className="space-y-1.5 pt-2 border-t border-slate-100 text-[10.5px] text-slate-600">
+                        <ul className="hidden sm:block space-y-1.5 pt-2 border-t border-slate-100 text-[10.5px] text-slate-600">
                           <li className="flex items-center gap-1.5">
                             <Globe className="h-3 w-3 text-[#1B5E3A] shrink-0" />
                             <span className="truncate">Global Multi-Tenant Console</span>
@@ -3442,7 +3446,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                           </li>
                         </ul>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-900 group-hover:text-[#1B5E3A] pt-1">
+                      <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-slate-900 group-hover:text-[#1B5E3A] pt-1">
                         <span>View Portal</span>
                         <ArrowRight className="h-3 w-3" />
                       </span>
@@ -3457,13 +3461,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                     }}
                     className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col justify-between shadow-xs hover:border-[#1B5E3A]/45 hover:shadow-md transition-all duration-200 cursor-pointer group"
                   >
-                    <div className="h-44 bg-gradient-to-br from-[#0B351E] via-[#134B2B] to-[#1A633A] p-3.5 flex items-center justify-center">
-                      <div className="w-full rounded-xl bg-white p-2.5 shadow-sm border border-emerald-950/10 space-y-1.5 text-[10px]">
+                    <div className="h-32 sm:h-44 bg-gradient-to-br from-[#0B351E] via-[#134B2B] to-[#1A633A] p-2.5 sm:p-3.5 flex items-center justify-center overflow-hidden">
+                      <div className="w-full rounded-xl bg-white p-2 sm:p-2.5 shadow-sm border border-emerald-950/10 space-y-1 sm:space-y-1.5 text-[9px] sm:text-[10px]">
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-slate-800">Shift</span>
                           <span className="font-mono text-[9px] text-[#1B5E3A] font-semibold">Live</span>
                         </div>
-                        <svg viewBox="0 0 120 26" className="w-full h-6 overflow-visible" aria-hidden="true">
+                        <svg viewBox="0 0 120 26" className="w-full h-5 sm:h-6 overflow-visible" aria-hidden="true">
                           <path
                             d="M 2 22 C 25 20, 42 12, 62 14 C 82 16, 98 6, 118 4"
                             fill="none"
@@ -3476,29 +3480,29 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                           <span>Active Plan:</span>
                           <span className="font-mono font-bold text-slate-900">{seatLimit} seats</span>
                         </div>
-                        <div className="flex items-center justify-between text-slate-600 tabular-nums">
+                        <div className="hidden sm:flex items-center justify-between text-slate-600 tabular-nums">
                           <span>Rebate Rule:</span>
                           <span className="font-mono font-bold text-[#F96E2A]">
                             {showcase?.rebateRules?.minContinuousAbsentDays ?? 3}d+ streak
                           </span>
                         </div>
-                        <div className="flex items-center justify-between text-slate-600">
+                        <div className="hidden sm:flex items-center justify-between text-slate-600">
                           <span>Razorpay / UPI:</span>
                           <span className="font-semibold text-[#1B5E3A]">Active</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                      <div className="space-y-2">
-                        <span className="inline-block rounded bg-emerald-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#1B5E3A]">
-                          Manager Portal · Operations
+                    <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-3">
+                      <div className="space-y-1.5 sm:space-y-2">
+                        <span className="inline-block rounded bg-emerald-50 px-1.5 sm:px-2 py-0.5 text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider text-[#1B5E3A] truncate max-w-full">
+                          Manager Portal
                         </span>
-                        <h3 className="font-display text-sm font-extrabold text-slate-950">Mess Admin</h3>
-                        <p className="text-[11.5px] text-slate-600 leading-relaxed">
+                        <h3 className="font-display text-xs sm:text-sm font-extrabold text-slate-950">Mess Admin</h3>
+                        <p className="text-[11px] sm:text-[11.5px] text-slate-600 leading-relaxed line-clamp-3 sm:line-clamp-none">
                           Complete dining hall control with live shift headcounts, rebate thresholds, vendor bills, UPI/Razorpay, and monthly student ledgers.
                         </p>
-                        <ul className="space-y-1.5 pt-2 border-t border-slate-100 text-[10.5px] text-slate-600">
+                        <ul className="hidden sm:block space-y-1.5 pt-2 border-t border-slate-100 text-[10.5px] text-slate-600">
                           <li className="flex items-center gap-1.5">
                             <Clock className="h-3 w-3 text-[#1B5E3A] shrink-0" />
                             <span className="truncate">Live Attendance &amp; Rebates</span>
@@ -3513,7 +3517,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                           </li>
                         </ul>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-900 group-hover:text-[#1B5E3A] pt-1">
+                      <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-slate-900 group-hover:text-[#1B5E3A] pt-1">
                         <span>View Portal</span>
                         <ArrowRight className="h-3 w-3" />
                       </span>
@@ -3528,42 +3532,42 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                     }}
                     className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col justify-between shadow-xs hover:border-[#1B5E3A]/45 hover:shadow-md transition-all duration-200 cursor-pointer group"
                   >
-                    <div className="h-44 bg-gradient-to-br from-[#0B351E] via-[#134B2B] to-[#1A633A] p-3.5 flex items-center justify-center">
-                      <div className="w-full rounded-xl bg-white p-2.5 shadow-sm border border-emerald-950/10 space-y-2 text-[10px]">
+                    <div className="h-32 sm:h-44 bg-gradient-to-br from-[#0B351E] via-[#134B2B] to-[#1A633A] p-2.5 sm:p-3.5 flex items-center justify-center overflow-hidden">
+                      <div className="w-full rounded-xl bg-white p-2 sm:p-2.5 shadow-sm border border-emerald-950/10 space-y-1.5 sm:space-y-2 text-[9px] sm:text-[10px]">
                         <div className="flex items-center gap-2">
-                          <div className="h-8 w-8 rounded-lg border-2 border-[#1B5E3A] bg-emerald-50 flex items-center justify-center shrink-0">
-                            <QrCode className="h-4 w-4 text-[#1B5E3A]" />
+                          <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg border-2 border-[#1B5E3A] bg-emerald-50 flex items-center justify-center shrink-0">
+                            <QrCode className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#1B5E3A]" />
                           </div>
                           <div className="min-w-0">
-                            <p className="font-mono text-[9px] font-extrabold text-[#1B5E3A] uppercase">
+                            <p className="font-mono text-[8.5px] sm:text-[9px] font-extrabold text-[#1B5E3A] uppercase">
                               Scanning...
                             </p>
-                            <p className="text-[9.5px] font-semibold text-slate-700 truncate">
+                            <p className="text-[9px] sm:text-[9.5px] font-semibold text-slate-700 truncate">
                               Verified Pass QR
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center justify-between text-slate-600 border-t border-slate-100 pt-1.5 tabular-nums">
-                          <span>Tiffin Dispatch:</span>
+                        <div className="flex items-center justify-between text-slate-600 border-t border-slate-100 pt-1 sm:pt-1.5 tabular-nums">
+                          <span>Tiffin:</span>
                           <span className="font-mono font-bold text-slate-900">Packed</span>
                         </div>
-                        <div className="flex items-center justify-between text-slate-600">
+                        <div className="hidden sm:flex items-center justify-between text-slate-600">
                           <span>Pantry Stock:</span>
                           <span className="font-semibold text-[#F96E2A]">Low-Stock Alert</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                      <div className="space-y-2">
-                        <span className="inline-block rounded bg-emerald-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#1B5E3A]">
-                          Counter App · On-Site Operator
+                    <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-3">
+                      <div className="space-y-1.5 sm:space-y-2">
+                        <span className="inline-block rounded bg-emerald-50 px-1.5 sm:px-2 py-0.5 text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider text-[#1B5E3A] truncate max-w-full">
+                          Counter App
                         </span>
-                        <h3 className="font-display text-sm font-extrabold text-slate-950">Mess Staff</h3>
-                        <p className="text-[11.5px] text-slate-600 leading-relaxed">
+                        <h3 className="font-display text-xs sm:text-sm font-extrabold text-slate-950">Mess Staff</h3>
+                        <p className="text-[11px] sm:text-[11.5px] text-slate-600 leading-relaxed line-clamp-3 sm:line-clamp-none">
                           High-speed counter QR pass scanning, token validation, tiffin parcel dispatch tracking, and low-stock pantry alerts via mobile/tablet.
                         </p>
-                        <ul className="space-y-1.5 pt-2 border-t border-slate-100 text-[10.5px] text-slate-600">
+                        <ul className="hidden sm:block space-y-1.5 pt-2 border-t border-slate-100 text-[10.5px] text-slate-600">
                           <li className="flex items-center gap-1.5">
                             <QrCode className="h-3 w-3 text-[#1B5E3A] shrink-0" />
                             <span className="truncate">1-Click QR Scan Check-In</span>
@@ -3578,7 +3582,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                           </li>
                         </ul>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-900 group-hover:text-[#1B5E3A] pt-1">
+                      <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-slate-900 group-hover:text-[#1B5E3A] pt-1">
                         <span>View Portal</span>
                         <ArrowRight className="h-3 w-3" />
                       </span>
@@ -3593,24 +3597,24 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                     }}
                     className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col justify-between shadow-xs hover:border-[#1B5E3A]/45 hover:shadow-md transition-all duration-200 cursor-pointer group"
                   >
-                    <div className="h-44 bg-gradient-to-br from-[#0B351E] via-[#134B2B] to-[#1A633A] px-4 pt-3.5 pb-0 flex items-end justify-center overflow-hidden">
-                      <div className="w-full rounded-t-2xl border-4 border-b-0 border-slate-950 bg-white p-2.5 shadow-md space-y-2 text-[9.5px]">
-                        <div className="h-1 w-8 rounded-full bg-slate-800 mx-auto" aria-hidden="true" />
+                    <div className="h-32 sm:h-44 bg-gradient-to-br from-[#0B351E] via-[#134B2B] to-[#1A633A] px-2.5 sm:px-4 pt-2.5 sm:pt-3.5 pb-0 flex items-end justify-center overflow-hidden">
+                      <div className="w-full rounded-t-2xl border-[3px] sm:border-4 border-b-0 border-slate-950 bg-white p-2 sm:p-2.5 shadow-md space-y-1.5 sm:space-y-2 text-[9px] sm:text-[9.5px]">
+                        <div className="h-1 w-7 sm:w-8 rounded-full bg-slate-800 mx-auto" aria-hidden="true" />
                         <div className="flex items-center gap-1.5 font-bold text-slate-900 pt-0.5">
                           <QrCode className="h-3.5 w-3.5 text-[#1B5E3A] shrink-0" />
-                          <span className="truncate">Member QR Pass</span>
+                          <span className="truncate">QR Pass</span>
                         </div>
                         <div className="flex items-center justify-between text-slate-600 tabular-nums">
-                          <span>Monthly Fee:</span>
+                          <span>Monthly:</span>
                           <span className="font-mono font-bold text-slate-900">
                             {formatINR(showcase?.rebateRules?.defaultMonthlyBaseFee ?? 3200)}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between text-slate-600">
+                        <div className="hidden sm:flex items-center justify-between text-slate-600">
                           <span>Rate Lunch:</span>
                           <span className="text-amber-500 font-bold tracking-tight">★★★★★</span>
                         </div>
-                        <div className="flex items-center justify-between text-slate-600 pt-0.5 border-t border-slate-100">
+                        <div className="hidden sm:flex items-center justify-between text-slate-600 pt-0.5 border-t border-slate-100">
                           <span>Dine-In / Tiffin</span>
                           <span className="inline-flex h-3.5 w-6 rounded-full bg-[#1B5E3A] p-0.5 justify-end">
                             <span className="h-2.5 w-2.5 rounded-full bg-white" />
@@ -3619,16 +3623,16 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                       </div>
                     </div>
 
-                    <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                      <div className="space-y-2">
-                        <span className="inline-block rounded bg-emerald-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#1B5E3A]">
-                          Member App · Self-Service
+                    <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-3">
+                      <div className="space-y-1.5 sm:space-y-2">
+                        <span className="inline-block rounded bg-emerald-50 px-1.5 sm:px-2 py-0.5 text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider text-[#1B5E3A] truncate max-w-full">
+                          Member App
                         </span>
-                        <h3 className="font-display text-sm font-extrabold text-slate-950">Students / Members</h3>
-                        <p className="text-[11.5px] text-slate-600 leading-relaxed">
+                        <h3 className="font-display text-xs sm:text-sm font-extrabold text-slate-950">Students / Members</h3>
+                        <p className="text-[11px] sm:text-[11.5px] text-slate-600 leading-relaxed line-clamp-3 sm:line-clamp-none">
                           Personal mobile QR pass, daily meal opt-out, dine-in vs. tiffin choices, menu voting, ratings, and instant UPI payment receipts.
                         </p>
-                        <ul className="space-y-1.5 pt-2 border-t border-slate-100 text-[10.5px] text-slate-600">
+                        <ul className="hidden sm:block space-y-1.5 pt-2 border-t border-slate-100 text-[10.5px] text-slate-600">
                           <li className="flex items-center gap-1.5">
                             <Smartphone className="h-3 w-3 text-[#1B5E3A] shrink-0" />
                             <span className="truncate">Digital 2× Daily QR Pass</span>
@@ -3643,7 +3647,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                           </li>
                         </ul>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-900 group-hover:text-[#1B5E3A] pt-1">
+                      <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-slate-900 group-hover:text-[#1B5E3A] pt-1">
                         <span>View Member App</span>
                         <ArrowRight className="h-3 w-3" />
                       </span>
@@ -4686,7 +4690,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                   {
                     cat: 'PLATFORM',
                     q: 'How do students install the Annix Progressive Web App (PWA)?',
-                    a: 'Open Annix in Chrome or Edge on Android or Desktop and tap Install App, scan the QR code on the Download page, or use Safari Share → Add to Home Screen on iOS and iPadOS.',
+                    a: 'Tap Install App on Android or Desktop for instant Home Screen installation, scan the QR code on the Download page, or tap Share → Add to Home Screen in Safari on iPhone and iPad.',
                   },
                 ]
                   .filter((item) => faqCategory === 'ALL' || item.cat === faqCategory)
@@ -4823,7 +4827,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                       onClick={() => openDownloadFor('ANDROID')}
                       className="inline-flex items-center gap-1 font-semibold text-[#1B5E3A] hover:underline cursor-pointer"
                     >
-                      <Smartphone className="h-3.5 w-3.5" /> Android Chrome Guide
+                      <Smartphone className="h-3.5 w-3.5" /> Android Install Guide
                     </button>
                     <button
                       type="button"

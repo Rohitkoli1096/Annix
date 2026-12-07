@@ -7156,9 +7156,13 @@ async function startServer() {
       }) as typeof res.end;
       next();
     });
-    app.use((req, _res, next) => {
-      if (req.path === '/sw.js') {
-        req.url = '/dev-sw.js?dev-sw';
+    app.use((req, res, next) => {
+      if (req.path === '/manifest.json') {
+        res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+      } else if (req.path === '/service-worker.js') {
+        res.setHeader('Service-Worker-Allowed', '/');
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       }
       next();
     });
@@ -7168,11 +7172,18 @@ async function startServer() {
     app.use(
       express.static(distPath, {
         setHeaders: (res, filePath) => {
-          if (
+          if (filePath.endsWith('manifest.json') || filePath.endsWith('manifest.webmanifest')) {
+            res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          } else if (
             filePath.endsWith('index.html') ||
-            filePath.endsWith('sw.js') ||
-            filePath.endsWith('manifest.webmanifest')
+            filePath.endsWith('offline.html') ||
+            filePath.endsWith('service-worker.js') ||
+            filePath.endsWith('sw.js')
           ) {
+            if (filePath.endsWith('service-worker.js') || filePath.endsWith('sw.js')) {
+              res.setHeader('Service-Worker-Allowed', '/');
+            }
             res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
           } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');

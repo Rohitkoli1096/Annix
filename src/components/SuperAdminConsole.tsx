@@ -17,6 +17,8 @@ import {
   LogOut,
   Mail,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   PauseCircle,
   PlayCircle,
   Plus,
@@ -69,6 +71,8 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
   const [error, setError] = useState('');
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [activeTab, setActiveTab] = useState<SuperTab>('overview');
+  const [sidebarQuery, setSidebarQuery] = useState('');
+  const [sidebarHidden, setSidebarHidden] = useState(false);
   const [showOversightNotice, setShowOversightNotice] = useState<boolean>(() => {
     try {
       return localStorage.getItem('annix_hide_oversight_notice') !== '1';
@@ -655,91 +659,260 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
     { id: 'more', label: 'More', icon: LayoutGrid, badge: totals?.totalInquiries || undefined },
   ];
 
+  const activeTabMeta = tabs.find((t) => t.id === activeTab) || tabs[0];
+  const sq = sidebarQuery.trim().toLowerCase();
+  const sidebarGroups: Array<{ label: string; items: typeof tabs }> = [
+    { label: 'Overview', items: tabs.filter((t) => t.id === 'overview') },
+    { label: 'Workspaces & Directory', items: tabs.filter((t) => t.id === 'messes' || t.id === 'users') },
+    { label: 'Revenue & Leads', items: tabs.filter((t) => t.id === 'billing' || t.id === 'inquiries' || t.id === 'more') },
+  ]
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((item) => !sq || item.label.toLowerCase().includes(sq)),
+    }))
+    .filter((g) => g.items.length > 0);
+
   return (
-    <div className="min-h-screen bg-[#F7FAF8] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
-      {/* Top Sticky Platform Owner Header */}
-      <header className="sticky top-0 z-30 border-b border-emerald-950/10 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md pt-safe">
-        <div className="max-w-[1440px] mx-auto px-3.5 sm:px-4 lg:px-8 h-14 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <BrandMark size="sm" variant={theme === 'dark' ? 'inverted' : 'default'} showTagline={false} />
-            <div className="hidden sm:block h-5 w-px bg-slate-200 dark:bg-slate-700" />
-            <div className="min-w-0">
-              <p className="text-xs font-extrabold text-[#1B5E3A] dark:text-emerald-400 truncate flex items-center gap-1.5">
-                <Crown className="h-3.5 w-3.5 text-[#F96E2A] shrink-0" />
-                <span className="truncate">Website Owner</span>
-                <span className="hidden sm:inline">Console</span>
-              </p>
-              <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                Multi-Mess Control · {data?.currentMonthIST || 'Live'}
-              </p>
+    <div className="min-h-screen lg:h-dvh lg:overflow-hidden bg-[#F7FAF8] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
+      {/* Fixed-Size Desktop Sidebar (MonitorHR structure in Annix theme) */}
+      {!sidebarHidden && (
+        <aside className="hidden lg:flex lg:w-64 shrink-0 lg:h-full lg:flex-col border-r border-emerald-950/10 dark:border-slate-800 bg-white dark:bg-slate-900 z-30">
+          <div className="h-14 px-5 flex items-center justify-between border-b border-emerald-950/10 dark:border-slate-800 shrink-0">
+            <BrandMark size="md" variant={theme === 'dark' ? 'inverted' : 'default'} showTagline={false} />
+            <button
+              type="button"
+              onClick={() => setSidebarHidden(true)}
+              className="h-8 w-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+              title="Hide sidebar"
+              aria-label="Hide sidebar"
+            >
+              <PanelLeftClose className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="px-4 py-3 border-b border-emerald-950/10 dark:border-slate-800 space-y-2.5 shrink-0">
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-emerald-50/70 dark:bg-slate-800/80 border border-emerald-900/10 dark:border-slate-700 px-3 py-2">
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold text-[#1B5E3A] dark:text-emerald-400 truncate flex items-center gap-1.5">
+                  <Crown className="h-3.5 w-3.5 text-[#F96E2A] shrink-0" />
+                  <span className="truncate">Website Owner</span>
+                </p>
+                <p className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">
+                  Multi-Mess Platform
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreateMess(true)}
+                className="min-h-[28px] inline-flex items-center gap-1 rounded-lg bg-[#F96E2A] px-2.5 text-[11px] font-bold text-white hover:bg-[#e55d1b] cursor-pointer shrink-0"
+                title="Create new mess"
+              >
+                <Plus className="h-3 w-3" />
+                <span>Mess</span>
+              </button>
+            </div>
+
+            <div className="relative">
+              <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+              <input
+                type="text"
+                value={sidebarQuery}
+                onChange={(e) => setSidebarQuery(e.target.value)}
+                placeholder="Search menu..."
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-[#F7FAF8] dark:bg-slate-800/70 pl-8 pr-7 py-1.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#1B5E3A] focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
+              />
+              {sidebarQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSidebarQuery('')}
+                  className="absolute right-2 top-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  aria-label="Clear menu search"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setShowCreateMess(true)}
-              className="md:hidden min-h-[34px] inline-flex items-center gap-1 rounded-lg bg-[#F96E2A] px-2.5 text-[11px] font-bold text-white hover:bg-[#e55d1b] cursor-pointer whitespace-nowrap"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Mess</span>
-            </button>
+          <nav aria-label="Super Admin Navigation" className="flex-1 min-h-0 px-3 py-3 overflow-y-auto mm-thin-scroll space-y-4">
+            {sidebarGroups.length === 0 ? (
+              <p className="px-3 py-4 text-xs text-slate-400">No menu sections match.</p>
+            ) : (
+              sidebarGroups.map((group) => (
+                <div key={group.label} className="space-y-1">
+                  <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    {group.label}
+                  </p>
+                  {group.items.map((tab) => {
+                    const Icon = tab.icon;
+                    const active = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`w-full flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#1B5E3A] text-white font-semibold shadow-sm'
+                            : 'text-slate-600 dark:text-slate-300 hover:bg-[#F1F8F4] dark:hover:bg-slate-800 hover:text-[#1B5E3A] dark:hover:text-emerald-300'
+                        }`}
+                      >
+                        <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-slate-400 dark:text-slate-500'}`} />
+                        <span className="truncate">{tab.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))
+            )}
+          </nav>
 
-            <PWAInstallButton variant="compact" />
-
-            <button
-              type="button"
-              onClick={() => void loadOverview()}
-              disabled={loading}
-              aria-label="Refresh platform data"
-              className="min-h-[34px] sm:min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 sm:px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label="Toggle color theme"
-              className="min-h-[34px] min-w-[34px] sm:min-h-[36px] sm:min-w-[36px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
-            >
-              {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setProfName(user.name);
-                setProfPhone(user.phone || '');
-                setShowProfileModal(true);
-              }}
-              className="hidden sm:inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
-            >
-              <span className="h-6 w-6 rounded-full bg-[#1B5E3A] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                {user.name.slice(0, 1).toUpperCase()}
-              </span>
-              <span className="hidden md:inline max-w-[120px] truncate">{user.name}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="hidden md:inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 px-3 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 cursor-pointer whitespace-nowrap"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>Sign Out</span>
-            </button>
+          <div className="p-3.5 border-t border-slate-200 dark:border-slate-800 space-y-2.5 shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setProfName(user.name);
+                  setProfPhone(user.phone || '');
+                  setShowProfileModal(true);
+                }}
+                className="min-w-0 flex-1 flex items-center gap-2.5 text-left rounded-lg px-2 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              >
+                <span className="h-8 w-8 rounded-full bg-[#1B5E3A] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  {user.name.slice(0, 1).toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{user.name}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Website Owner</p>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-rose-600 cursor-pointer"
+                title="Sign Out"
+                aria-label="Sign Out"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="text-center text-[10px] font-medium text-slate-400 dark:text-slate-500">
+              Handcrafted by Rohit Koli
+            </p>
           </div>
-        </div>
+        </aside>
+      )}
 
-        {/* Desktop Sub-Nav Bar (Mobile uses Fixed Bottom Nav) */}
-        <nav
-          aria-label="Super Admin Navigation"
-          className="hidden md:block border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900"
-        >
-          <div className="max-w-[1440px] mx-auto px-4 lg:px-8 flex items-center justify-between gap-4 overflow-x-auto py-2">
-            <div className="flex items-center gap-1.5">
+      {/* Right Main Workspace Column */}
+      <div className="flex-1 min-w-0 flex flex-col lg:h-full lg:overflow-hidden">
+        {/* Top Platform Owner Header */}
+        <header className="shrink-0 sticky top-0 z-30 border-b border-emerald-950/10 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md pt-safe">
+          <div className="px-3.5 sm:px-4 lg:px-6 h-14 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setSidebarHidden((prev) => !prev)}
+                className="hidden lg:inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer shrink-0"
+                title={sidebarHidden ? 'Show sidebar' : 'Hide sidebar'}
+                aria-label={sidebarHidden ? 'Show sidebar' : 'Hide sidebar'}
+              >
+                {sidebarHidden ? (
+                  <>
+                    <PanelLeftOpen className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
+                    <span>Menu</span>
+                  </>
+                ) : (
+                  <PanelLeftClose className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+                )}
+              </button>
+
+              <span className={`${sidebarHidden ? 'inline-flex' : 'lg:hidden'} shrink-0`}>
+                <BrandMark size="sm" variant={theme === 'dark' ? 'inverted' : 'default'} showTagline={false} />
+              </span>
+
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1.5">
+                  <span className="hidden sm:inline text-slate-400 dark:text-slate-500">Dashboard</span>
+                  <span className="hidden sm:inline text-slate-300 dark:text-slate-600">&rsaquo;</span>
+                  <span className="font-bold text-[#1B5E3A] dark:text-emerald-400 truncate">
+                    {activeTabMeta.label}
+                  </span>
+                </p>
+                <p className="text-[10.5px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                  Multi-Mess Control · {data?.currentMonthIST || 'Live'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowCreateMess(true)}
+                className="min-h-[34px] sm:min-h-[36px] inline-flex items-center gap-1 rounded-lg bg-[#F96E2A] px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-bold text-white hover:bg-[#e55d1b] cursor-pointer whitespace-nowrap"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span className="sm:hidden">Mess</span>
+                <span className="hidden sm:inline">New Mess</span>
+              </button>
+
+              <PWAInstallButton variant="compact" />
+
+              <button
+                type="button"
+                onClick={() => void loadOverview()}
+                disabled={loading}
+                aria-label="Refresh platform data"
+                className="min-h-[34px] sm:min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 sm:px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+                <span className="hidden sm:inline">Refresh</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                aria-label="Toggle color theme"
+                className="min-h-[34px] min-w-[34px] sm:min-h-[36px] sm:min-w-[36px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+              >
+                {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setProfName(user.name);
+                  setProfPhone(user.phone || '');
+                  setShowProfileModal(true);
+                }}
+                className="hidden sm:inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+              >
+                <span className="h-6 w-6 rounded-full bg-[#1B5E3A] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                  {user.name.slice(0, 1).toUpperCase()}
+                </span>
+                <span className="hidden md:inline max-w-[120px] truncate">{user.name}</span>
+              </button>
+
+              {(sidebarHidden || typeof window === 'undefined') && (
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="hidden lg:inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 px-3 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 cursor-pointer whitespace-nowrap"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>Sign Out</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Compact Desktop Sub-Nav when sidebar collapsed & tablet nav */}
+          <nav
+            aria-label="Compact Super Admin Navigation"
+            className={`${
+              sidebarHidden ? 'hidden md:block' : 'hidden md:block lg:hidden'
+            } border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900`}
+          >
+            <div className="px-4 lg:px-6 flex items-center gap-1.5 overflow-x-auto py-2">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
@@ -748,7 +921,7 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`min-h-[36px] inline-flex items-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[34px] inline-flex items-center gap-2 rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       active
                         ? 'bg-[#1B5E3A] text-white shadow-xs'
                         : 'text-slate-600 dark:text-slate-300 hover:bg-[#F1F8F4] dark:hover:bg-slate-800 hover:text-[#1B5E3A] dark:hover:text-emerald-300'
@@ -760,19 +933,11 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                 );
               })}
             </div>
-            <button
-              type="button"
-              onClick={() => setShowCreateMess(true)}
-              className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg bg-[#F96E2A] px-3.5 text-xs font-bold text-white hover:bg-[#e55d1b] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>New Mess</span>
-            </button>
-          </div>
-        </nav>
-      </header>
+          </nav>
+        </header>
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3.5 sm:px-4 lg:px-8 pt-5 pb-24 md:py-6 space-y-5 md:space-y-6">
+        <main className="flex-1 min-h-0 lg:overflow-y-auto mm-thin-scroll w-full px-3.5 sm:px-4 lg:px-6 pt-5 pb-24 lg:py-6">
+          <div className="max-w-[1440px] w-full mx-auto space-y-5 md:space-y-6">
         {error && (
           <div
             role="alert"
@@ -812,11 +977,11 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
         )}
 
         {loading && !data ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
-                className="h-28 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 animate-pulse"
+                className="h-24 sm:h-28 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 animate-pulse"
               />
             ))}
           </div>
@@ -855,55 +1020,55 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                 )}
 
                 {/* KPI Cards */}
-                <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                  <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
-                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                      <span className="font-semibold">Registered Messes</span>
-                      <Building2 className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
+                <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+                  <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-5 space-y-1.5 sm:space-y-2">
+                    <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-semibold truncate">Registered Messes</span>
+                      <Building2 className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400 shrink-0" />
                     </div>
-                    <p className="font-mono text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+                    <p className="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                       {totals.totalMesses}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                       {totals.activeMesses} active · {totals.suspendedMesses} suspended · {totals.proOrCampusMesses} paid
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
-                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                      <span className="font-semibold">Aggregate Seat Volume</span>
-                      <Users className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
+                  <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-5 space-y-1.5 sm:space-y-2">
+                    <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-semibold truncate">Aggregate Seat Volume</span>
+                      <Users className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400 shrink-0" />
                     </div>
-                    <p className="font-mono text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+                    <p className="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                       {totals.totalActiveMembers}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                       {totals.totalAdmins} admins · {totals.totalStaff} staff · {totals.totalRemovedMembers ?? 0} removed
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
-                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                      <span className="font-semibold">Platform Fee Aggregate</span>
-                      <CreditCard className="h-4 w-4 text-[#F96E2A]" />
+                  <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-5 space-y-1.5 sm:space-y-2">
+                    <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-semibold truncate">Platform Fee Aggregate</span>
+                      <CreditCard className="h-4 w-4 text-[#F96E2A] shrink-0" />
                     </div>
-                    <p className="font-mono text-2xl font-extrabold text-[#1B5E3A] dark:text-emerald-400 tabular-nums">
+                    <p className="font-mono text-xl sm:text-2xl font-extrabold text-[#1B5E3A] dark:text-emerald-400 tabular-nums truncate">
                       {formatINR(totals.totalMonthlyCollectedInr)}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 tabular-nums leading-snug">
                       {formatINR(totals.totalPendingDuesInr)} dues · {formatINR(totals.totalMonthlyExpensesInr)} kitchen spend
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
-                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                      <span className="font-semibold">Daily Meals &amp; Orders</span>
-                      <Utensils className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
+                  <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-5 space-y-1.5 sm:space-y-2">
+                    <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-semibold truncate">Daily Meals &amp; Orders</span>
+                      <Utensils className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400 shrink-0" />
                     </div>
-                    <p className="font-mono text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+                    <p className="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                       {totals.todayMealsServed}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                       {actionCount} platform queue item(s) · {totals.pendingSubOrders} plan review(s)
                     </p>
                   </div>
@@ -1072,8 +1237,8 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
             {/* ALL MESSES TAB */}
             {activeTab === 'messes' && (
               <div className="space-y-4">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                  <div className="relative flex-1 max-w-md">
+                <div className="md:hidden space-y-3">
+                  <div className="relative">
                     <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
                     <input
                       type="text"
@@ -1192,110 +1357,154 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                   )}
                 </div>
 
-                {/* Desktop Mess Table */}
-                <div className="hidden md:block rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs">
-                    <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50/60 dark:bg-slate-800/50">
-                        <th className="py-3 px-4 font-semibold">Mess Workspace</th>
-                        <th className="py-3 px-4 font-semibold">Primary Admin</th>
-                        <th className="py-3 px-4 font-semibold">Plan &amp; Seats</th>
-                        <th className="py-3 px-4 font-semibold">Monthly Ledger</th>
-                        <th className="py-3 px-4 font-semibold">Status</th>
-                        <th className="py-3 px-4 font-semibold text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                      {filteredMesses.length === 0 ? (
-                        <tr>
-                          <td colSpan={6} className="py-10 text-center text-slate-500">
-                            No messes match your current filter.
-                          </td>
+                {/* Desktop Mess Table — Unified MonitorHR Toolbar + Excel Locked Headers */}
+                <section className="hidden md:block rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                  <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900">
+                    <div className="relative flex-1 min-w-[260px] max-w-md">
+                      <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
+                      <input
+                        type="text"
+                        value={messQuery}
+                        onChange={(e) => setMessQuery(e.target.value)}
+                        placeholder="Search mess name, ID, admin name or email..."
+                        className="w-full min-h-[36px] rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F7FAF8] dark:bg-slate-800 pl-9 pr-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#1B5E3A]"
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {(['ALL', 'ACTIVE', 'SUSPENDED', 'FREE', 'PRO', 'ENTERPRISE'] as const).map((f) => (
+                        <button
+                          key={f}
+                          type="button"
+                          onClick={() => setMessFilter(f)}
+                          className={`min-h-[32px] rounded-lg px-2.5 text-[11.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                            messFilter === f
+                              ? 'bg-[#1B5E3A] text-white'
+                              : 'bg-[#F7FAF8] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-emerald-50/60'
+                          }`}
+                        >
+                          {f}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="annix-table-scroll border-t border-slate-200 dark:border-slate-800">
+                    <table className="annix-excel-table text-left text-xs">
+                      <thead>
+                        <tr className="text-slate-600 dark:text-slate-300">
+                          <th className="py-2.5 px-4 font-semibold annix-sticky-col min-w-[240px]">Mess Workspace</th>
+                          <th className="py-2.5 px-4 font-semibold min-w-[190px]">Primary Admin</th>
+                          <th className="py-2.5 px-4 font-semibold min-w-[190px]">Plan &amp; Seats</th>
+                          <th className="py-2.5 px-4 font-semibold min-w-[200px]">Monthly Ledger</th>
+                          <th className="py-2.5 px-4 font-semibold min-w-[110px]">Status</th>
+                          <th className="py-2.5 px-4 font-semibold text-right min-w-[220px]">Actions</th>
                         </tr>
-                      ) : (
-                        filteredMesses.map((m) => (
-                          <tr key={m.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                            <td className="py-3.5 px-4">
-                              <p className="font-bold text-slate-900 dark:text-white">
-                                {m.name}
-                              </p>
-                              <p className="font-mono text-[11px] text-slate-400">{m.id}</p>
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <p className="font-semibold text-slate-800 dark:text-slate-200">{m.adminName}</p>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400">{m.adminEmail || '—'}</p>
-                            </td>
-                            <td className="py-3.5 px-4 tabular-nums">
-                              <p className="font-semibold text-slate-900 dark:text-white">{m.subscriptionPlanId}</p>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                {m.activeMembers} / {m.subscriptionPlanId === 'FREE' ? m.freeSeatLimit : '∞'} seats · {m.staffCount} staff · {m.removedMembersCount ?? 0} removed
-                              </p>
-                            </td>
-                            <td className="py-3.5 px-4 font-mono tabular-nums">
-                              <p className="font-semibold text-[#1B5E3A] dark:text-emerald-400">
-                                +{formatINR(m.monthlyCollectedInr)}
-                              </p>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                Due {formatINR(m.monthlyPendingDuesInr)} · Exp {formatINR(m.monthlyExpensesInr)}
-                              </p>
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <span
-                                className={`font-semibold ${
-                                  m.status === 'ACTIVE'
-                                    ? 'text-[#1B5E3A] dark:text-emerald-400'
-                                    : 'text-rose-600 dark:text-rose-400'
-                                }`}
-                              >
-                                {m.status}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <div className="flex items-center justify-end gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => void openInspectMess(m.id)}
-                                  className="min-h-[32px] inline-flex items-center gap-1 rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 px-2.5 text-[11px] font-bold text-[#1B5E3A] dark:text-emerald-300 hover:bg-emerald-100/80 cursor-pointer whitespace-nowrap"
-                                >
-                                  <Eye className="h-3 w-3" />
-                                  Details
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => openEditMess(m)}
-                                  className="min-h-[32px] rounded-lg bg-[#1B5E3A] px-3 text-[11px] font-bold text-white hover:bg-[#14472B] cursor-pointer whitespace-nowrap"
-                                >
-                                  Edit Plan
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={busyKey === `mess-status-${m.id}`}
-                                  onClick={() => void handleQuickMessStatus(m)}
-                                  title={m.status === 'ACTIVE' ? 'Suspend mess' : 'Reactivate mess'}
-                                  className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                                >
-                                  {m.status === 'ACTIVE' ? (
-                                    <PauseCircle className="h-3.5 w-3.5 text-amber-600" />
-                                  ) : (
-                                    <PlayCircle className="h-3.5 w-3.5 text-[#1B5E3A]" />
-                                  )}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmDeleteMess(m)}
-                                  title="Delete mess workspace & all database records"
-                                  className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
+                      </thead>
+                      <tbody>
+                        {filteredMesses.length === 0 ? (
+                          <tr>
+                            <td colSpan={6} className="py-10 text-center text-slate-500">
+                              No messes match your current filter.
                             </td>
                           </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+                        ) : (
+                          filteredMesses.map((m) => (
+                            <tr key={m.id} className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                              <td className="py-3 px-4 annix-sticky-col">
+                                <div className="flex items-center gap-2.5">
+                                  <span className="h-8 w-8 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-[#1B5E3A] dark:text-emerald-300 font-display text-xs font-extrabold flex items-center justify-center shrink-0 border border-emerald-200/80 dark:border-emerald-900">
+                                    {m.name.slice(0, 1).toUpperCase()}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <p className="font-bold text-slate-900 dark:text-white truncate max-w-[180px]">
+                                      {m.name}
+                                    </p>
+                                    <p className="font-mono text-[10.5px] text-slate-400 truncate max-w-[180px]">{m.id}</p>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-3 px-4">
+                                <p className="font-semibold text-slate-800 dark:text-slate-200">{m.adminName}</p>
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400">{m.adminEmail || '—'}</p>
+                              </td>
+                              <td className="py-3 px-4 tabular-nums">
+                                <p className="font-semibold text-slate-900 dark:text-white">{m.subscriptionPlanId}</p>
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                  {m.activeMembers} / {m.subscriptionPlanId === 'FREE' ? m.freeSeatLimit : '∞'} seats · {m.staffCount} staff · {m.removedMembersCount ?? 0} removed
+                                </p>
+                              </td>
+                              <td className="py-3 px-4 font-mono tabular-nums">
+                                <p className="font-semibold text-[#1B5E3A] dark:text-emerald-400">
+                                  +{formatINR(m.monthlyCollectedInr)}
+                                </p>
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                  Due {formatINR(m.monthlyPendingDuesInr)} · Exp {formatINR(m.monthlyExpensesInr)}
+                                </p>
+                              </td>
+                              <td className="py-3 px-4">
+                                <span
+                                  className={`font-semibold ${
+                                    m.status === 'ACTIVE'
+                                      ? 'text-[#1B5E3A] dark:text-emerald-400'
+                                      : 'text-rose-600 dark:text-rose-400'
+                                  }`}
+                                >
+                                  {m.status}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4">
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => void openInspectMess(m.id)}
+                                    className="min-h-[30px] inline-flex items-center gap-1 rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 px-2.5 text-[11px] font-bold text-[#1B5E3A] dark:text-emerald-300 hover:bg-emerald-100/80 cursor-pointer whitespace-nowrap"
+                                  >
+                                    <Eye className="h-3 w-3" />
+                                    Details
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditMess(m)}
+                                    className="min-h-[30px] rounded-lg bg-[#1B5E3A] px-2.5 text-[11px] font-bold text-white hover:bg-[#14472B] cursor-pointer whitespace-nowrap"
+                                  >
+                                    Edit Plan
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={busyKey === `mess-status-${m.id}`}
+                                    onClick={() => void handleQuickMessStatus(m)}
+                                    title={m.status === 'ACTIVE' ? 'Suspend mess' : 'Reactivate mess'}
+                                    className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                                  >
+                                    {m.status === 'ACTIVE' ? (
+                                      <PauseCircle className="h-3.5 w-3.5 text-amber-600" />
+                                    ) : (
+                                      <PlayCircle className="h-3.5 w-3.5 text-[#1B5E3A]" />
+                                    )}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteMess(m)}
+                                    title="Delete mess workspace & all database records"
+                                    className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between text-[11.5px] text-slate-500 dark:text-slate-400">
+                    <span>
+                      Showing <strong className="text-slate-800 dark:text-slate-200 tabular-nums">{filteredMesses.length}</strong> of{' '}
+                      <strong className="text-slate-800 dark:text-slate-200 tabular-nums">{data.messes.length}</strong> mess workspaces
+                    </span>
+                    <span className="font-mono text-[11px]">Locked header &amp; workspace column</span>
+                  </div>
+                </section>
               </div>
             )}
 
@@ -1475,93 +1684,109 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                   </div>
 
                   {/* Desktop Directory Table */}
-                  <div className="hidden md:block rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-xs">
-                      <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50/60 dark:bg-slate-800/50">
-                          <th className="py-3 px-4 font-semibold">Account</th>
-                          <th className="py-3 px-4 font-semibold">Mess</th>
-                          <th className="py-3 px-4 font-semibold">Role</th>
-                          <th className="py-3 px-4 font-semibold">Pass Code</th>
-                          <th className="py-3 px-4 font-semibold">Status</th>
-                          <th className="py-3 px-4 font-semibold text-right">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                        {filteredUsers.length === 0 ? (
-                          <tr>
-                            <td colSpan={6} className="py-10 text-center text-slate-500">
-                              No users match your search.
-                            </td>
+                  <div className="hidden md:block rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                    <div className="annix-table-scroll">
+                      <table className="annix-excel-table text-left text-xs">
+                        <thead>
+                          <tr className="text-slate-600 dark:text-slate-300">
+                            <th className="py-2.5 px-4 font-semibold annix-sticky-col min-w-[240px]">Account</th>
+                            <th className="py-2.5 px-4 font-semibold min-w-[180px]">Mess</th>
+                            <th className="py-2.5 px-4 font-semibold min-w-[100px]">Role</th>
+                            <th className="py-2.5 px-4 font-semibold min-w-[120px]">Pass Code</th>
+                            <th className="py-2.5 px-4 font-semibold min-w-[100px]">Status</th>
+                            <th className="py-2.5 px-4 font-semibold text-right min-w-[150px]">Action</th>
                           </tr>
-                        ) : (
-                          filteredUsers.slice(0, 150).map((entry) => (
-                            <tr key={`${entry.messId}-${entry.user.id}`} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                              <td className="py-3 px-4">
-                                <p className="font-bold text-slate-900 dark:text-white">{entry.user.name}</p>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                  {entry.user.email} {entry.user.phone ? `· ${entry.user.phone}` : ''}
-                                </p>
-                              </td>
-                              <td className="py-3 px-4 font-medium text-slate-700 dark:text-slate-300">
-                                <button
-                                  type="button"
-                                  onClick={() => void openInspectMess(entry.messId)}
-                                  className="hover:text-[#1B5E3A] dark:hover:text-emerald-400 hover:underline cursor-pointer text-left"
-                                >
-                                  {entry.messName}
-                                </button>
-                              </td>
-                              <td className="py-3 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200">
-                                {entry.user.role}
-                              </td>
-                              <td className="py-3 px-4 font-mono text-slate-500 dark:text-slate-400">
-                                {entry.user.memberCode}
-                              </td>
-                              <td className="py-3 px-4">
-                                <span
-                                  className={`font-semibold ${
-                                    entry.user.status === 'ACTIVE'
-                                      ? 'text-[#1B5E3A] dark:text-emerald-400'
-                                      : 'text-slate-400'
-                                  }`}
-                                >
-                                  {entry.user.status}
-                                </span>
-                              </td>
-                              <td className="py-3 px-4 text-right">
-                                <div className="inline-flex items-center justify-end gap-1.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => openEditUser(entry)}
-                                    className="min-h-[30px] rounded-lg border border-slate-200 dark:border-slate-700 px-3 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                                  >
-                                    Edit / Reset
-                                  </button>
-                                  {entry.user.role !== 'ADMIN' && (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setConfirmRemoveMember({
-                                          messId: entry.messId,
-                                          messName: entry.messName,
-                                          member: entry.user,
-                                        });
-                                        setRemoveMemberReason('');
-                                      }}
-                                      title="Delete user from mess & database (keep history in Removed list)"
-                                      className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
-                                    >
-                                      <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
-                                  )}
-                                </div>
+                        </thead>
+                        <tbody>
+                          {filteredUsers.length === 0 ? (
+                            <tr>
+                              <td colSpan={6} className="py-10 text-center text-slate-500">
+                                No users match your search.
                               </td>
                             </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
+                          ) : (
+                            filteredUsers.slice(0, 150).map((entry) => (
+                              <tr key={`${entry.messId}-${entry.user.id}`} className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                                <td className="py-2.5 px-4 annix-sticky-col">
+                                  <div className="flex items-center gap-2.5">
+                                    <span className="h-7 w-7 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-[#1B5E3A] dark:text-emerald-300 font-display text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                                      {entry.user.name.slice(0, 1).toUpperCase()}
+                                    </span>
+                                    <div className="min-w-0">
+                                      <p className="font-bold text-slate-900 dark:text-white truncate max-w-[185px]">{entry.user.name}</p>
+                                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[185px]">
+                                        {entry.user.email} {entry.user.phone ? `· ${entry.user.phone}` : ''}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td className="py-2.5 px-4 font-medium text-slate-700 dark:text-slate-300">
+                                  <button
+                                    type="button"
+                                    onClick={() => void openInspectMess(entry.messId)}
+                                    className="hover:text-[#1B5E3A] dark:hover:text-emerald-400 hover:underline cursor-pointer text-left"
+                                  >
+                                    {entry.messName}
+                                  </button>
+                                </td>
+                                <td className="py-2.5 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200">
+                                  {entry.user.role}
+                                </td>
+                                <td className="py-2.5 px-4 font-mono text-slate-500 dark:text-slate-400">
+                                  {entry.user.memberCode}
+                                </td>
+                                <td className="py-2.5 px-4">
+                                  <span
+                                    className={`font-semibold ${
+                                      entry.user.status === 'ACTIVE'
+                                        ? 'text-[#1B5E3A] dark:text-emerald-400'
+                                        : 'text-slate-400'
+                                    }`}
+                                  >
+                                    {entry.user.status}
+                                  </span>
+                                </td>
+                                <td className="py-2.5 px-4 text-right">
+                                  <div className="inline-flex items-center justify-end gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => openEditUser(entry)}
+                                      className="min-h-[30px] rounded-lg border border-slate-200 dark:border-slate-700 px-3 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                                    >
+                                      Edit / Reset
+                                    </button>
+                                    {entry.user.role !== 'ADMIN' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setConfirmRemoveMember({
+                                            messId: entry.messId,
+                                            messName: entry.messName,
+                                            member: entry.user,
+                                          });
+                                          setRemoveMemberReason('');
+                                        }}
+                                        title="Delete user from mess & database (keep history in Removed list)"
+                                        className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between text-[11.5px] text-slate-500 dark:text-slate-400">
+                      <span>
+                        Showing <strong className="text-slate-800 dark:text-slate-200 tabular-nums">{Math.min(filteredUsers.length, 150)}</strong> of{' '}
+                        <strong className="text-slate-800 dark:text-slate-200 tabular-nums">{filteredUsers.length}</strong> accounts
+                      </span>
+                      <span className="font-mono text-[11px]">Locked header &amp; account column</span>
+                    </div>
                   </div>
                 </section>
               </div>
@@ -1572,7 +1797,7 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
               <div className="space-y-6">
                 {/* Subscription Orders Across Messes */}
                 <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-                  <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                     <div>
                       <h2 className="font-display text-sm font-extrabold text-slate-900 dark:text-white">
                         Subscription Orders Across Messes ({data.subscriptionOrders.length})
@@ -1582,19 +1807,19 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-xs">
+                  <div className="annix-table-scroll">
+                    <table className="annix-excel-table text-left text-xs">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50/60 dark:bg-slate-800/50">
-                          <th className="py-3 px-4 font-semibold">Mess &amp; Receipt</th>
-                          <th className="py-3 px-4 font-semibold">Plan &amp; Cycle</th>
-                          <th className="py-3 px-4 font-semibold">Total (incl. GST)</th>
-                          <th className="py-3 px-4 font-semibold">Method / UTR</th>
-                          <th className="py-3 px-4 font-semibold">Status</th>
-                          <th className="py-3 px-4 font-semibold text-right">Review</th>
+                        <tr className="text-slate-600 dark:text-slate-300">
+                          <th className="py-2.5 px-4 font-semibold annix-sticky-col min-w-[210px]">Mess &amp; Receipt</th>
+                          <th className="py-2.5 px-4 font-semibold min-w-[150px]">Plan &amp; Cycle</th>
+                          <th className="py-2.5 px-4 font-semibold min-w-[130px]">Total (incl. GST)</th>
+                          <th className="py-2.5 px-4 font-semibold min-w-[190px]">Method / UTR</th>
+                          <th className="py-2.5 px-4 font-semibold min-w-[130px]">Status</th>
+                          <th className="py-2.5 px-4 font-semibold text-right min-w-[170px]">Review</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody>
                         {data.subscriptionOrders.length === 0 ? (
                           <tr>
                             <td colSpan={6} className="py-8 text-center text-slate-500">
@@ -1603,8 +1828,8 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                           </tr>
                         ) : (
                           data.subscriptionOrders.map((ord) => (
-                            <tr key={ord.id}>
-                              <td className="py-3 px-4">
+                            <tr key={ord.id} className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                              <td className="py-3 px-4 annix-sticky-col">
                                 <p className="font-bold text-slate-900 dark:text-white">{ord.messName}</p>
                                 <p className="font-mono text-[11px] text-slate-400">{ord.receiptNumber}</p>
                               </td>
@@ -1682,14 +1907,16 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
             {/* INQUIRIES & LEADS TAB */}
             {activeTab === 'inquiries' && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <section className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-                  <h2 className="font-display text-sm font-extrabold text-slate-900 dark:text-white">
-                    Public Onboarding Inquiries ({data.inquiries.length})
-                  </h2>
+                <section className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                  <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40">
+                    <h2 className="font-display text-sm font-extrabold text-slate-900 dark:text-white">
+                      Public Onboarding Inquiries ({data.inquiries.length})
+                    </h2>
+                  </div>
                   {data.inquiries.length === 0 ? (
-                    <p className="py-8 text-center text-xs text-slate-500">No onboarding inquiries yet.</p>
+                    <p className="py-10 text-center text-xs text-slate-500">No onboarding inquiries yet.</p>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="annix-list-scroll p-4 space-y-3">
                       {data.inquiries.map((inq) => (
                         <div
                           key={inq.id}
@@ -1720,8 +1947,8 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                   )}
                 </section>
 
-                <section className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 self-start">
-                  <div className="flex items-center justify-between gap-2">
+                <section className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden self-start">
+                  <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40 flex items-center justify-between gap-2">
                     <h2 className="font-display text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
                       <Mail className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
                       Newsletter ({data.newsletterSubscribers.length})
@@ -1737,9 +1964,9 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                     )}
                   </div>
                   {data.newsletterSubscribers.length === 0 ? (
-                    <p className="py-6 text-center text-xs text-slate-500">No subscribers yet.</p>
+                    <p className="py-8 text-center text-xs text-slate-500">No subscribers yet.</p>
                   ) : (
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-96 overflow-y-auto">
+                    <div className="annix-list-scroll px-5 divide-y divide-slate-100 dark:divide-slate-800">
                       {data.newsletterSubscribers.map((s) => (
                         <div key={s.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                           <span className="font-mono text-slate-800 dark:text-slate-200 truncate">{s.email}</span>
@@ -1980,7 +2207,9 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
             )}
           </>
         ) : null}
-      </main>
+          </div>
+        </main>
+      </div>
 
       {/* Fixed Mobile Bottom Navigation Bar (App-Style 5-Tab Navigation + More Hub) */}
       <nav
@@ -2543,146 +2772,150 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                           className="w-full min-h-[34px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 pl-8 pr-3 text-xs"
                         />
                       </div>
-                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                          <thead>
-                            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 text-slate-500">
-                              <th className="py-2.5 px-3 font-semibold">Code</th>
-                              <th className="py-2.5 px-3 font-semibold">Name &amp; Contact</th>
-                              <th className="py-2.5 px-3 font-semibold">Role</th>
-                              <th className="py-2.5 px-3 font-semibold">Plan / Room</th>
-                              <th className="py-2.5 px-3 font-semibold text-right">Monthly Fee</th>
-                              <th className="py-2.5 px-3 font-semibold">Status</th>
-                              <th className="py-2.5 px-3 font-semibold text-right">Action</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {inspectData.members
-                              .filter((m) => {
-                                const q = inspectMemberQuery.trim().toLowerCase();
-                                if (!q) return true;
-                                return (
-                                  m.name.toLowerCase().includes(q) ||
-                                  m.email.toLowerCase().includes(q) ||
-                                  m.memberCode.toLowerCase().includes(q) ||
-                                  (m.roomOrHostel || '').toLowerCase().includes(q)
-                                );
-                              })
-                              .map((m) => (
-                                <tr key={m.id}>
-                                  <td className="py-2.5 px-3 font-mono font-semibold text-[#1B5E3A] dark:text-emerald-400">
-                                    {m.memberCode}
-                                  </td>
-                                  <td className="py-2.5 px-3">
-                                    <p className="font-bold text-slate-900 dark:text-white">{m.name}</p>
-                                    <p className="text-[11px] text-slate-500">
-                                      {m.email}
-                                      {m.phone ? ` · ${m.phone}` : ''}
-                                    </p>
-                                  </td>
-                                  <td className="py-2.5 px-3 font-mono font-semibold">{m.role}</td>
-                                  <td className="py-2.5 px-3 text-[11px] text-slate-600 dark:text-slate-300">
-                                    {m.role === 'MEMBER'
-                                      ? `${m.dietaryPreference} · ${m.mealPlanType || 'FULL_TIME'}`
-                                      : m.role}
-                                    {m.roomOrHostel ? ` · ${m.roomOrHostel}` : ''}
-                                  </td>
-                                  <td className="py-2.5 px-3 text-right font-mono tabular-nums">
-                                    {m.role === 'MEMBER' ? formatINR(m.monthlyBaseFee) : '—'}
-                                  </td>
-                                  <td className="py-2.5 px-3 font-semibold">
-                                    <span
-                                      className={
-                                        m.status === 'ACTIVE'
-                                          ? 'text-[#1B5E3A] dark:text-emerald-400'
-                                          : m.status === 'RESIGNED'
-                                            ? 'text-amber-600'
-                                            : 'text-slate-400'
-                                      }
-                                    >
-                                      {m.status}
-                                    </span>
-                                  </td>
-                                  <td className="py-2.5 px-3 text-right">
-                                    {m.role !== 'ADMIN' ? (
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setConfirmRemoveMember({
-                                            messId: inspectData.mess.id,
-                                            messName: inspectData.mess.name,
-                                            member: m,
-                                          });
-                                          setRemoveMemberReason('');
-                                        }}
-                                        title="Remove from mess & database (keep preserved history)"
-                                        className="min-h-[28px] inline-flex items-center gap-1 rounded-lg border border-rose-200 dark:border-rose-900/60 px-2 text-[10.5px] font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
+                        <div className="annix-table-scroll">
+                          <table className="annix-excel-table text-left">
+                            <thead>
+                              <tr className="text-slate-600 dark:text-slate-300">
+                                <th className="py-2.5 px-3 font-semibold annix-sticky-col">Code</th>
+                                <th className="py-2.5 px-3 font-semibold">Name &amp; Contact</th>
+                                <th className="py-2.5 px-3 font-semibold">Role</th>
+                                <th className="py-2.5 px-3 font-semibold">Plan / Room</th>
+                                <th className="py-2.5 px-3 font-semibold text-right">Monthly Fee</th>
+                                <th className="py-2.5 px-3 font-semibold">Status</th>
+                                <th className="py-2.5 px-3 font-semibold text-right">Action</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {inspectData.members
+                                .filter((m) => {
+                                  const q = inspectMemberQuery.trim().toLowerCase();
+                                  if (!q) return true;
+                                  return (
+                                    m.name.toLowerCase().includes(q) ||
+                                    m.email.toLowerCase().includes(q) ||
+                                    m.memberCode.toLowerCase().includes(q) ||
+                                    (m.roomOrHostel || '').toLowerCase().includes(q)
+                                  );
+                                })
+                                .map((m) => (
+                                  <tr key={m.id} className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                                    <td className="py-2.5 px-3 font-mono font-semibold text-[#1B5E3A] dark:text-emerald-400 annix-sticky-col">
+                                      {m.memberCode}
+                                    </td>
+                                    <td className="py-2.5 px-3">
+                                      <p className="font-bold text-slate-900 dark:text-white">{m.name}</p>
+                                      <p className="text-[11px] text-slate-500">
+                                        {m.email}
+                                        {m.phone ? ` · ${m.phone}` : ''}
+                                      </p>
+                                    </td>
+                                    <td className="py-2.5 px-3 font-mono font-semibold">{m.role}</td>
+                                    <td className="py-2.5 px-3 text-[11px] text-slate-600 dark:text-slate-300">
+                                      {m.role === 'MEMBER'
+                                        ? `${m.dietaryPreference} · ${m.mealPlanType || 'FULL_TIME'}`
+                                        : m.role}
+                                      {m.roomOrHostel ? ` · ${m.roomOrHostel}` : ''}
+                                    </td>
+                                    <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                                      {m.role === 'MEMBER' ? formatINR(m.monthlyBaseFee) : '—'}
+                                    </td>
+                                    <td className="py-2.5 px-3 font-semibold">
+                                      <span
+                                        className={
+                                          m.status === 'ACTIVE'
+                                            ? 'text-[#1B5E3A] dark:text-emerald-400'
+                                            : m.status === 'RESIGNED'
+                                              ? 'text-amber-600'
+                                              : 'text-slate-400'
+                                        }
                                       >
-                                        <Trash2 className="h-3 w-3" />
-                                        Remove
-                                      </button>
-                                    ) : (
-                                      <span className="text-[10.5px] text-slate-400">Admin</span>
-                                    )}
-                                  </td>
-                                </tr>
-                              ))}
-                          </tbody>
-                        </table>
+                                        {m.status}
+                                      </span>
+                                    </td>
+                                    <td className="py-2.5 px-3 text-right">
+                                      {m.role !== 'ADMIN' ? (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setConfirmRemoveMember({
+                                              messId: inspectData.mess.id,
+                                              messName: inspectData.mess.name,
+                                              member: m,
+                                            });
+                                            setRemoveMemberReason('');
+                                          }}
+                                          title="Remove from mess & database (keep preserved history)"
+                                          className="min-h-[28px] inline-flex items-center gap-1 rounded-lg border border-rose-200 dark:border-rose-900/60 px-2 text-[10.5px] font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                                        >
+                                          <Trash2 className="h-3 w-3" />
+                                          Remove
+                                        </button>
+                                      ) : (
+                                        <span className="text-[10.5px] text-slate-400">Admin</span>
+                                      )}
+                                    </td>
+                                  </tr>
+                                ))}
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
                     </div>
                   )}
 
                   {inspectSubTab === 'removed' && (
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
                       {inspectData.removedMembers.length === 0 ? (
                         <p className="py-10 text-center text-slate-500">
                           No removed members in this mess workspace.
                         </p>
                       ) : (
-                        <table className="w-full text-left border-collapse">
-                          <thead>
-                            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 text-slate-500">
-                              <th className="py-2.5 px-3 font-semibold">Code</th>
-                              <th className="py-2.5 px-3 font-semibold">Removed Member</th>
-                              <th className="py-2.5 px-3 font-semibold">Previous Plan</th>
-                              <th className="py-2.5 px-3 font-semibold">Historical Summary</th>
-                              <th className="py-2.5 px-3 font-semibold">Removed Info</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {inspectData.removedMembers.map((r) => (
-                              <tr key={`${r.id}-${r.removedAt}`}>
-                                <td className="py-2.5 px-3 font-mono font-semibold text-slate-600 dark:text-slate-300">
-                                  {r.memberCode}
-                                </td>
-                                <td className="py-2.5 px-3">
-                                  <p className="font-bold text-slate-900 dark:text-white">{r.name}</p>
-                                  <p className="text-[11px] text-slate-500">
-                                    {r.email}
-                                    {r.phone ? ` · ${r.phone}` : ''}
-                                  </p>
-                                </td>
-                                <td className="py-2.5 px-3 text-[11px]">
-                                  {r.role} · {r.dietaryPreference} · {r.roomOrHostel || '—'}
-                                </td>
-                                <td className="py-2.5 px-3 font-mono text-[11px] tabular-nums">
-                                  {r.summary.totalPresentDays}d present · Paid {formatINR(r.summary.totalPaidInr)} · Due{' '}
-                                  {formatINR(r.summary.pendingDuesInr)}
-                                </td>
-                                <td className="py-2.5 px-3 text-[11px]">
-                                  <p className="font-semibold text-rose-600">
-                                    {formatShortDate(r.removedAt.slice(0, 10))}
-                                  </p>
-                                  <p className="text-slate-500">
-                                    By {r.removedBy}
-                                    {r.removalReason ? ` · ${r.removalReason}` : ''}
-                                  </p>
-                                </td>
+                        <div className="annix-table-scroll">
+                          <table className="annix-excel-table text-left">
+                            <thead>
+                              <tr className="text-slate-600 dark:text-slate-300">
+                                <th className="py-2.5 px-3 font-semibold annix-sticky-col">Code</th>
+                                <th className="py-2.5 px-3 font-semibold">Removed Member</th>
+                                <th className="py-2.5 px-3 font-semibold">Previous Plan</th>
+                                <th className="py-2.5 px-3 font-semibold">Historical Summary</th>
+                                <th className="py-2.5 px-3 font-semibold">Removed Info</th>
                               </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                            </thead>
+                            <tbody>
+                              {inspectData.removedMembers.map((r) => (
+                                <tr key={`${r.id}-${r.removedAt}`} className="hover:bg-emerald-50/40 dark:hover:bg-slate-800/50 transition-colors">
+                                  <td className="py-2.5 px-3 font-mono font-semibold text-slate-600 dark:text-slate-300 annix-sticky-col">
+                                    {r.memberCode}
+                                  </td>
+                                  <td className="py-2.5 px-3">
+                                    <p className="font-bold text-slate-900 dark:text-white">{r.name}</p>
+                                    <p className="text-[11px] text-slate-500">
+                                      {r.email}
+                                      {r.phone ? ` · ${r.phone}` : ''}
+                                    </p>
+                                  </td>
+                                  <td className="py-2.5 px-3 text-[11px]">
+                                    {r.role} · {r.dietaryPreference} · {r.roomOrHostel || '—'}
+                                  </td>
+                                  <td className="py-2.5 px-3 font-mono text-[11px] tabular-nums">
+                                    {r.summary.totalPresentDays}d present · Paid {formatINR(r.summary.totalPaidInr)} · Due{' '}
+                                    {formatINR(r.summary.pendingDuesInr)}
+                                  </td>
+                                  <td className="py-2.5 px-3 text-[11px]">
+                                    <p className="font-semibold text-rose-600">
+                                      {formatShortDate(r.removedAt.slice(0, 10))}
+                                    </p>
+                                    <p className="text-slate-500">
+                                      By {r.removedBy}
+                                      {r.removalReason ? ` · ${r.removalReason}` : ''}
+                                    </p>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
                       )}
                     </div>
                   )}
@@ -2717,11 +2950,13 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                       </div>
 
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2">
-                          <h4 className="font-bold text-slate-900 dark:text-white">
-                            Recent Invoices ({inspectData.financials.recentInvoices.length})
-                          </h4>
-                          <div className="max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
+                          <div className="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40">
+                            <h4 className="font-bold text-slate-900 dark:text-white">
+                              Recent Invoices ({inspectData.financials.recentInvoices.length})
+                            </h4>
+                          </div>
+                          <div className="max-h-56 overflow-y-auto mm-thin-scroll px-3.5 divide-y divide-slate-100 dark:divide-slate-800">
                             {inspectData.financials.recentInvoices.length === 0 ? (
                               <p className="py-4 text-slate-500 text-center">No invoices recorded.</p>
                             ) : (
@@ -2749,11 +2984,13 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                           </div>
                         </div>
 
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2">
-                          <h4 className="font-bold text-slate-900 dark:text-white">
-                            Recent Expenses ({inspectData.financials.recentExpenses.length})
-                          </h4>
-                          <div className="max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
+                          <div className="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40">
+                            <h4 className="font-bold text-slate-900 dark:text-white">
+                              Recent Expenses ({inspectData.financials.recentExpenses.length})
+                            </h4>
+                          </div>
+                          <div className="max-h-56 overflow-y-auto mm-thin-scroll px-3.5 divide-y divide-slate-100 dark:divide-slate-800">
                             {inspectData.financials.recentExpenses.length === 0 ? (
                               <p className="py-4 text-slate-500 text-center">No expenses logged.</p>
                             ) : (
@@ -2806,11 +3043,13 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                       </div>
 
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2">
-                          <h4 className="font-bold text-slate-900 dark:text-white">
-                            Support Tickets ({inspectData.operations.totalTicketsCount})
-                          </h4>
-                          <div className="max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
+                          <div className="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40">
+                            <h4 className="font-bold text-slate-900 dark:text-white">
+                              Support Tickets ({inspectData.operations.totalTicketsCount})
+                            </h4>
+                          </div>
+                          <div className="max-h-56 overflow-y-auto mm-thin-scroll px-3.5 divide-y divide-slate-100 dark:divide-slate-800">
                             {inspectData.operations.recentTickets.length === 0 ? (
                               <p className="py-4 text-slate-500 text-center">No support tickets logged.</p>
                             ) : (
@@ -2831,11 +3070,13 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                           </div>
                         </div>
 
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2">
-                          <h4 className="font-bold text-slate-900 dark:text-white">
-                            Recent Notices ({inspectData.operations.totalNoticesCount})
-                          </h4>
-                          <div className="max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
+                          <div className="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/40">
+                            <h4 className="font-bold text-slate-900 dark:text-white">
+                              Recent Notices ({inspectData.operations.totalNoticesCount})
+                            </h4>
+                          </div>
+                          <div className="max-h-56 overflow-y-auto mm-thin-scroll px-3.5 divide-y divide-slate-100 dark:divide-slate-800">
                             {inspectData.operations.recentNotices.length === 0 ? (
                               <p className="py-4 text-slate-500 text-center">No notices posted.</p>
                             ) : (

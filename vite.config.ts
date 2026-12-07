@@ -39,144 +39,26 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       VitePWA({
-        registerType: 'autoUpdate',
-        includeAssets: [
-          'annix-logo.png',
-          'favicon.png',
-          'apple-touch-icon.png',
-          'pwa-192x192.png',
-          'pwa-512x512.png',
-          'pwa-maskable-512x512.png',
-        ],
-        manifest: {
-          id: '/',
-          name: 'Annix — Mess Operations & Member App',
-          short_name: 'Annix',
-          description: 'Annix Progressive Web App for two-time meal QR check-in/out, rebates, daily menu, and UPI billing.',
-          theme_color: '#1B5E3A',
-          background_color: '#F7F6F1',
-          display: 'standalone',
-          orientation: 'any',
-          categories: ['food', 'productivity', 'utilities'],
-          start_url: '/',
-          scope: '/',
-          icons: [
-            {
-              src: '/pwa-192x192.png',
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/pwa-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/pwa-maskable-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
-          ],
-          shortcuts: [
-            {
-              name: "Today's Mess Menu",
-              short_name: 'Menu',
-              description: "Check today's Lunch & Dinner menu and meal timings",
-              url: '/#home',
-              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
-            },
-            {
-              name: 'Install Annix PWA',
-              short_name: 'Install',
-              description: 'Open the Annix Progressive Web App installer',
-              url: '/?install=pwa',
-              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
-            },
-          ],
-        },
-        workbox: {
-          skipWaiting: true,
-          clientsClaim: true,
-          cleanupOutdatedCaches: true,
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        strategies: 'injectManifest',
+        srcDir: 'public',
+        filename: 'service-worker.js',
+        injectRegister: false,
+        manifest: false,
+        injectManifest: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          globIgnores: ['**/assets/aistudio/**'],
-          navigateFallbackDenylist: [/^\/api\//, /^\/videos\//, /^\/dev-dist\//],
-          runtimeCaching: [
-            {
-              urlPattern: /\/api\/public\/showcase$/i,
-              handler: 'NetworkFirst',
-              options: {
-                cacheName: 'annix-public-showcase-cache',
-                networkTimeoutSeconds: 4,
-                expiration: {
-                  maxEntries: 5,
-                  maxAgeSeconds: 60 * 60 * 24,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-fonts-cache',
-                expiration: {
-                  maxEntries: 10,
-                  maxAgeSeconds: 60 * 60 * 24 * 365,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'gstatic-fonts-cache',
-                expiration: {
-                  maxEntries: 10,
-                  maxAgeSeconds: 60 * 60 * 24 * 365,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-          ],
+          globIgnores: ['**/assets/aistudio/**', '**/service-worker.js'],
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
         devOptions: {
           enabled: true,
-          suppressWarnings: true,
-          navigateFallback: 'index.html',
-          navigateFallbackAllowlist: [/^\/(?!api\/|videos\/|@|src\/|node_modules\/|dev-dist\/).*$/],
-          type: 'classic',
         },
       }),
       {
-        name: 'pwa-dev-sw-hygiene',
+        name: 'strip-disabled-hmr-dev-sw-script',
         apply: 'serve',
-        configureServer() {
-          const devDistDir = path.resolve(import.meta.dirname, 'dev-dist');
-          if (fs.existsSync(devDistDir)) {
-            try {
-              fs.rmSync(devDistDir, { recursive: true, force: true });
-            } catch {
-              // Ignore cleanup errors
-            }
-          }
-        },
         transformIndexHtml: {
           order: 'post',
           handler(html: string) {
-            // HMR is disabled on this dev server; virtual:pwa-register in main.tsx handles SW registration.
-            // Stripping the HMR-dependent dev-sw script prevents console errors from import.meta.hot.send.
             return html.replace(
               /<script id="vite-plugin-pwa:register-dev-sw"[^>]*>[\s\S]*?<\/script>\s*/i,
               ''

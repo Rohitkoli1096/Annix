@@ -586,17 +586,17 @@ export const MenuView: React.FC<MenuViewProps> = ({
       </div>
 
       {/* 4-Card Menu & Operations KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Lunch Served Today</span>
-            <span className="h-8 w-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-[#1B5E3A] dark:text-emerald-400 flex items-center justify-center">
-              <Utensils className="h-4 w-4" />
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 shadow-xs">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">Lunch Served Today</span>
+            <span className="h-7 w-7 sm:h-8 sm:w-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-[#1B5E3A] dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <Utensils className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </span>
           </div>
-          <div className="flex items-baseline justify-between">
-            <p className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
-              {lunchServed} <span className="text-sm font-normal text-slate-400">/ {capacity}</span>
+          <div className="flex items-baseline justify-between gap-1">
+            <p className="font-mono text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+              {lunchServed} <span className="text-xs sm:text-sm font-normal text-slate-400">/ {capacity}</span>
             </p>
             <span className="font-mono text-xs font-semibold text-[#1B5E3A] dark:text-emerald-400 tabular-nums">
               {lunchPct}%
@@ -607,16 +607,16 @@ export const MenuView: React.FC<MenuViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Dinner Served Today</span>
-            <span className="h-8 w-8 rounded-xl bg-orange-50 dark:bg-orange-950/60 text-[#F96E2A] flex items-center justify-center">
-              <ChefHat className="h-4 w-4" />
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 shadow-xs">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">Dinner Served Today</span>
+            <span className="h-7 w-7 sm:h-8 sm:w-8 rounded-xl bg-orange-50 dark:bg-orange-950/60 text-[#F96E2A] flex items-center justify-center shrink-0">
+              <ChefHat className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </span>
           </div>
-          <div className="flex items-baseline justify-between">
-            <p className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
-              {dinnerServed} <span className="text-sm font-normal text-slate-400">/ {capacity}</span>
+          <div className="flex items-baseline justify-between gap-1">
+            <p className="font-mono text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+              {dinnerServed} <span className="text-xs sm:text-sm font-normal text-slate-400">/ {capacity}</span>
             </p>
             <span className="font-mono text-xs font-semibold text-[#F96E2A] tabular-nums">{dinnerPct}%</span>
           </div>
@@ -625,31 +625,31 @@ export const MenuView: React.FC<MenuViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2.5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Active Members</span>
-            <span className="h-8 w-8 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
-              <Users className="h-4 w-4" />
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2 shadow-xs">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">Active Members</span>
+            <span className="h-7 w-7 sm:h-8 sm:w-8 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+              <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </span>
           </div>
-          <p className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">{activeCount}</p>
-          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+          <p className="font-mono text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tabular-nums">{activeCount}</p>
+          <p className="text-[10.5px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 leading-snug">
             Veg {analytics?.dietBreakdown.VEG ?? 0} · Non-Veg {analytics?.dietBreakdown.NON_VEG ?? 0} · Jain{' '}
             {analytics?.dietBreakdown.JAIN ?? 0}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2.5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Monthly Collected</span>
-            <span className="h-8 w-8 rounded-xl bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center">
-              <Wallet className="h-4 w-4" />
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2 shadow-xs">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">Monthly Collected</span>
+            <span className="h-7 w-7 sm:h-8 sm:w-8 rounded-xl bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+              <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </span>
           </div>
-          <p className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+          <p className="font-mono text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tabular-nums truncate">
             {formatINR(monthlyCollected)}
           </p>
-          <p className="text-[11px] font-mono text-amber-700 dark:text-amber-400 tabular-nums">
+          <p className="text-[10.5px] sm:text-[11px] font-mono text-amber-700 dark:text-amber-400 tabular-nums truncate">
             Outstanding: {formatINR(monthlyOutstanding)}
           </p>
         </div>
@@ -1662,100 +1662,104 @@ export const MenuView: React.FC<MenuViewProps> = ({
           </form>
         </div>
 
-        <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 shadow-xs">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Recent Meal Ratings</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                Avg {ratingSummary.avg}/5 across {ratingSummary.total} rating(s)
-              </p>
+        <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs flex flex-col">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 space-y-3 shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Recent Meal Ratings</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                  Avg {ratingSummary.avg}/5 across {ratingSummary.total} rating(s)
+                </p>
+              </div>
+              {feedback.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllFeedbackModal(true)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B5E3A] dark:text-emerald-400 hover:underline cursor-pointer whitespace-nowrap"
+                >
+                  View All <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
+
+            {/* 5★ -> 1★ Distribution Bars */}
             {feedback.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowAllFeedbackModal(true)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B5E3A] dark:text-emerald-400 hover:underline cursor-pointer whitespace-nowrap"
-              >
-                View All <ChevronRight className="h-3.5 w-3.5" />
-              </button>
+              <div className="grid grid-cols-5 gap-2 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 p-3">
+                {([5, 4, 3, 2, 1] as const).map((star) => {
+                  const count = ratingSummary.counts[star];
+                  const pct = ratingSummary.total > 0 ? Math.round((count / ratingSummary.total) * 100) : 0;
+                  return (
+                    <div key={star} className="space-y-1 text-center">
+                      <div className="flex items-center justify-center gap-0.5 text-[11px] font-mono font-bold text-slate-700 dark:text-slate-200">
+                        <span>{star}★</span>
+                        <span className="text-slate-400 font-normal">({count})</span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div className="h-full rounded-full bg-amber-400" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
 
-          {/* 5★ -> 1★ Distribution Bars */}
-          {feedback.length > 0 && (
-            <div className="grid grid-cols-5 gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 p-3">
-              {([5, 4, 3, 2, 1] as const).map((star) => {
-                const count = ratingSummary.counts[star];
-                const pct = ratingSummary.total > 0 ? Math.round((count / ratingSummary.total) * 100) : 0;
-                return (
-                  <div key={star} className="space-y-1 text-center">
-                    <div className="flex items-center justify-center gap-0.5 text-[11px] font-mono font-bold text-slate-700 dark:text-slate-200">
-                      <span>{star}★</span>
-                      <span className="text-slate-400 font-normal">({count})</span>
-                    </div>
-                    <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                      <div className="h-full rounded-full bg-amber-400" style={{ width: `${pct}%` }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {feedback.length === 0 ? (
-            <p className="py-4 text-sm text-slate-500 dark:text-slate-400">No ratings recorded yet.</p>
-          ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              {feedback.slice(0, 5).map((fb, idx) => {
-                const name = fb.memberName || 'Member';
-                const tone = AVATAR_TONES[idx % AVATAR_TONES.length];
-                return (
-                  <div key={fb.id} className="py-3 flex items-start gap-3">
-                    <span
-                      className={`h-8 w-8 rounded-full font-bold text-xs flex items-center justify-center shrink-0 ${tone}`}
-                    >
-                      {name.slice(0, 1).toUpperCase()}
-                    </span>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="text-slate-500 dark:text-slate-400">
-                          <strong className="text-slate-900 dark:text-white">{name}</strong> · {fb.mealType} ·{' '}
-                          <span className="font-mono text-amber-700 dark:text-amber-400 font-semibold">
-                            {fb.rating}/5
-                          </span>
-                        </span>
-                        <span className="font-mono text-[11px] text-slate-400">{fb.date}</span>
-                      </div>
-                      {(fb.tasteRating || fb.hygieneRating || fb.quantityRating) && (
-                        <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                          {[
-                            fb.tasteRating ? `Taste ${fb.tasteRating}/5` : null,
-                            fb.hygieneRating ? `Hygiene ${fb.hygieneRating}/5` : null,
-                            fb.quantityRating ? `Portion ${fb.quantityRating}/5` : null,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </p>
-                      )}
-                      {fb.tags && fb.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-1 text-[10px]">
-                          {fb.tags.map((tg) => (
-                            <span
-                              key={tg}
-                              className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-slate-700 dark:text-slate-300 font-medium"
-                            >
-                              {FOOD_QUALITY_TAGS.find((item) => item.id === tg)?.label || tg}
+          <div className="p-5 flex-1">
+            {feedback.length === 0 ? (
+              <p className="py-4 text-sm text-slate-500 dark:text-slate-400">No ratings recorded yet.</p>
+            ) : (
+              <div className="annix-list-scroll mm-thin-scroll divide-y divide-slate-100 dark:divide-slate-800 pr-1">
+                {feedback.slice(0, 12).map((fb, idx) => {
+                  const name = fb.memberName || 'Member';
+                  const tone = AVATAR_TONES[idx % AVATAR_TONES.length];
+                  return (
+                    <div key={fb.id} className="py-3 flex items-start gap-3">
+                      <span
+                        className={`h-8 w-8 rounded-full font-bold text-xs flex items-center justify-center shrink-0 ${tone}`}
+                      >
+                        {name.slice(0, 1).toUpperCase()}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span className="text-slate-500 dark:text-slate-400">
+                            <strong className="text-slate-900 dark:text-white">{name}</strong> · {fb.mealType} ·{' '}
+                            <span className="font-mono text-amber-700 dark:text-amber-400 font-semibold">
+                              {fb.rating}/5
                             </span>
-                          ))}
+                          </span>
+                          <span className="font-mono text-[11px] text-slate-400">{fb.date}</span>
                         </div>
-                      )}
-                      {fb.comment && <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">{fb.comment}</p>}
+                        {(fb.tasteRating || fb.hygieneRating || fb.quantityRating) && (
+                          <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                            {[
+                              fb.tasteRating ? `Taste ${fb.tasteRating}/5` : null,
+                              fb.hygieneRating ? `Hygiene ${fb.hygieneRating}/5` : null,
+                              fb.quantityRating ? `Portion ${fb.quantityRating}/5` : null,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </p>
+                        )}
+                        {fb.tags && fb.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1 text-[10px]">
+                            {fb.tags.map((tg) => (
+                              <span
+                                key={tg}
+                                className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-slate-700 dark:text-slate-300 font-medium"
+                              >
+                                {FOOD_QUALITY_TAGS.find((item) => item.id === tg)?.label || tg}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        {fb.comment && <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">{fb.comment}</p>}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
