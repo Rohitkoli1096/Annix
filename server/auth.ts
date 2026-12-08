@@ -1,18 +1,18 @@
-import crypto from 'crypto';
-import type { NextFunction, Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
-import type { PublicUser, UserRole } from '../src/types.ts';
-import type { StoredUser } from './types.ts';
+import crypto from "crypto";
+import type { NextFunction, Request, Response } from "express";
+import jwt from "jsonwebtoken";
+import type { PublicUser, UserRole } from "../src/types.ts";
+import type { StoredUser } from "./types.ts";
 
-export const SESSION_COOKIE_NAME = 'messmate_session';
+export const SESSION_COOKIE_NAME = "messmate_session";
 export const PERSISTENT_SESSION_MAX_AGE_SECONDS = 365 * 24 * 60 * 60; // 365 days (persists until explicit logout)
 
 export function createDeviceSessionToken(): string {
-  return `ds_${crypto.randomBytes(32).toString('hex')}`;
+  return `ds_${crypto.randomBytes(32).toString("hex")}`;
 }
 
 export function hashDeviceSessionToken(token: string): string {
-  return crypto.createHash('sha256').update(token).digest('hex');
+  return crypto.createHash("sha256").update(token).digest("hex");
 }
 
 let cachedJwtSecret: string | null = null;
@@ -22,22 +22,22 @@ export function getJwtSecret(): string {
     return process.env.JWT_SECRET.trim();
   }
   if (!cachedJwtSecret) {
-    cachedJwtSecret = crypto.randomBytes(32).toString('hex');
+    cachedJwtSecret = crypto.randomBytes(32).toString("hex");
   }
   return cachedJwtSecret;
 }
 
 export function hashPassword(password: string): string {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
   return `${salt}:${derived}`;
 }
 
 export function verifyPassword(password: string, storedHash: string): boolean {
-  if (!storedHash || !storedHash.includes(':')) return false;
-  const [salt, keyHex] = storedHash.split(':');
+  if (!storedHash || !storedHash.includes(":")) return false;
+  const [salt, keyHex] = storedHash.split(":");
   if (!salt || !keyHex) return false;
-  const expected = Buffer.from(keyHex, 'hex');
+  const expected = Buffer.from(keyHex, "hex");
   const actual = crypto.scryptSync(password, salt, 64);
   if (expected.length !== actual.length) return false;
   return crypto.timingSafeEqual(expected, actual);
@@ -51,22 +51,27 @@ export interface AuthTokenPayload {
 }
 
 export function signAuthToken(
-  user: Pick<StoredUser, 'id' | 'role' | 'email'>,
-  messId?: string
+  user: Pick<StoredUser, "id" | "role" | "email">,
+  messId?: string,
 ): string {
   const payload: AuthTokenPayload = {
     userId: user.id,
     role: user.role,
     email: user.email,
-    messId: messId ?? (user.role === 'SUPER_ADMIN' ? 'PLATFORM' : 'main-mess'),
+    messId: messId ?? (user.role === "SUPER_ADMIN" ? "PLATFORM" : "main-mess"),
   };
-  return jwt.sign(payload, getJwtSecret(), { expiresIn: '7d' });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: "7d" });
 }
 
 export function verifyAuthToken(token: string): AuthTokenPayload | null {
   try {
     const decoded = jwt.verify(token, getJwtSecret());
-    if (typeof decoded === 'object' && decoded !== null && 'userId' in decoded && 'role' in decoded) {
+    if (
+      typeof decoded === "object" &&
+      decoded !== null &&
+      "userId" in decoded &&
+      "role" in decoded
+    ) {
       return decoded as AuthTokenPayload;
     }
     return null;
@@ -75,7 +80,11 @@ export function verifyAuthToken(token: string): AuthTokenPayload | null {
   }
 }
 
-export function toPublicUser(user: StoredUser, messId?: string, messName?: string): PublicUser {
+export function toPublicUser(
+  user: StoredUser,
+  messId?: string,
+  messName?: string,
+): PublicUser {
   const { passwordHash: _p, googleSub: _g, ...pub } = user;
   return {
     ...pub,
@@ -93,10 +102,10 @@ export interface AuthenticatedRequest extends Request {
 
 export function parseCookies(req: Request): Record<string, string> {
   const raw = req.headers.cookie;
-  if (!raw || typeof raw !== 'string') return {};
+  if (!raw || typeof raw !== "string") return {};
   const result: Record<string, string> = {};
-  for (const part of raw.split(';')) {
-    const eqIdx = part.indexOf('=');
+  for (const part of raw.split(";")) {
+    const eqIdx = part.indexOf("=");
     if (eqIdx <= 0) continue;
     const key = part.slice(0, eqIdx).trim();
     const val = part.slice(eqIdx + 1).trim();
@@ -112,50 +121,59 @@ export function parseCookies(req: Request): Record<string, string> {
 
 function isHttpsRequest(req: Request): boolean {
   if (req.secure) return true;
-  const xfProto = String(req.headers['x-forwarded-proto'] || '')
-    .split(',')[0]
+  const xfProto = String(req.headers["x-forwarded-proto"] || "")
+    .split(",")[0]
     .trim()
     .toLowerCase();
-  return xfProto === 'https';
+  return xfProto === "https";
 }
 
-export function setSessionCookie(req: Request, res: Response, token: string): void {
+export function setSessionCookie(
+  req: Request,
+  res: Response,
+  token: string,
+): void {
   const isHttps = isHttpsRequest(req);
-  const expiresAt = new Date(Date.now() + PERSISTENT_SESSION_MAX_AGE_SECONDS * 1000).toUTCString();
+  const expiresAt = new Date(
+    Date.now() + PERSISTENT_SESSION_MAX_AGE_SECONDS * 1000,
+  ).toUTCString();
   const parts = [
     `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
-    'Path=/',
-    'HttpOnly',
+    "Path=/",
+    "HttpOnly",
     `Max-Age=${PERSISTENT_SESSION_MAX_AGE_SECONDS}`,
     `Expires=${expiresAt}`,
   ];
   if (isHttps) {
-    parts.push('SameSite=None', 'Secure', 'Partitioned');
+    parts.push("SameSite=None", "Secure", "Partitioned");
   } else {
-    parts.push('SameSite=Lax');
+    parts.push("SameSite=Lax");
   }
-  res.append('Set-Cookie', parts.join('; '));
+  res.append("Set-Cookie", parts.join("; "));
 }
 
 export function clearSessionCookie(req: Request, res: Response): void {
   const isHttps = isHttpsRequest(req);
-  const parts = [`${SESSION_COOKIE_NAME}=`, 'Path=/', 'HttpOnly', 'Max-Age=0'];
+  const parts = [`${SESSION_COOKIE_NAME}=`, "Path=/", "HttpOnly", "Max-Age=0"];
   if (isHttps) {
-    parts.push('SameSite=None', 'Secure', 'Partitioned');
+    parts.push("SameSite=None", "Secure", "Partitioned");
   } else {
-    parts.push('SameSite=Lax');
+    parts.push("SameSite=Lax");
   }
-  res.append('Set-Cookie', parts.join('; '));
+  res.append("Set-Cookie", parts.join("; "));
 }
 
 export function extractBearerToken(req: Request): string | null {
   const header = req.headers.authorization;
-  if (!header || typeof header !== 'string') return null;
+  if (!header || typeof header !== "string") return null;
   const match = /^Bearer\s+(.+)$/i.exec(header.trim());
   return match ? match[1].trim() : null;
 }
 
-export function extractSessionToken(req: Request): { token: string | null; viaCookie: boolean } {
+export function extractSessionToken(req: Request): {
+  token: string | null;
+  viaCookie: boolean;
+} {
   const bearer = extractBearerToken(req);
   if (bearer) return { token: bearer, viaCookie: false };
   const cookies = parseCookies(req);
@@ -166,13 +184,20 @@ export function extractSessionToken(req: Request): { token: string | null; viaCo
   return { token: null, viaCookie: false };
 }
 
-export function csrfCookieGuard(req: Request, res: Response, next: NextFunction): void {
+export function csrfCookieGuard(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
   const method = req.method.toUpperCase();
-  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
     next();
     return;
   }
-  if (req.path === '/payments/razorpay/webhook' || req.originalUrl.startsWith('/api/payments/razorpay/webhook')) {
+  if (
+    req.path === "/payments/razorpay/webhook" ||
+    req.originalUrl.startsWith("/api/payments/razorpay/webhook")
+  ) {
     next();
     return;
   }
@@ -186,14 +211,14 @@ export function csrfCookieGuard(req: Request, res: Response, next: NextFunction)
     return;
   }
 
-  const xRequestedWith = String(req.headers['x-requested-with'] || '').trim();
-  if (xRequestedWith === 'MessMate-Client') {
+  const xRequestedWith = String(req.headers["x-requested-with"] || "").trim();
+  if (xRequestedWith === "MessMate-Client") {
     next();
     return;
   }
 
-  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '')
-    .split(',')[0]
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "")
+    .split(",")[0]
     .trim()
     .toLowerCase();
   const origin = req.headers.origin || req.headers.referer;
@@ -209,16 +234,22 @@ export function csrfCookieGuard(req: Request, res: Response, next: NextFunction)
     }
   }
 
-  res.status(403).json({ error: 'Cross-site request blocked by CSRF protection.' });
+  res
+    .status(403)
+    .json({ error: "Cross-site request blocked by CSRF protection." });
 }
 
-export function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
+export function requireAuth(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): void {
   const { token, viaCookie } = extractSessionToken(req);
   if (!token) {
-    res.status(401).json({ error: 'Authentication required. Please sign in.' });
+    res.status(401).json({ error: "Authentication required. Please sign in." });
     return;
   }
-  if (token.startsWith('ds_')) {
+  if (token.startsWith("ds_")) {
     req.deviceSessionToken = token;
     req.activeSessionToken = token;
     req.authViaCookie = viaCookie;
@@ -230,7 +261,9 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
     if (viaCookie) {
       clearSessionCookie(req, res);
     }
-    res.status(401).json({ error: 'Session expired or invalid. Please sign in again.' });
+    res
+      .status(401)
+      .json({ error: "Session expired or invalid. Please sign in again." });
     return;
   }
   req.auth = payload;
@@ -240,13 +273,19 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
 }
 
 export function requireRole(...allowedRoles: UserRole[]) {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
+  return (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ): void => {
     if (!req.auth) {
-      res.status(401).json({ error: 'Authentication required.' });
+      res.status(401).json({ error: "Authentication required." });
       return;
     }
     if (!allowedRoles.includes(req.auth.role)) {
-      res.status(403).json({ error: 'You do not have permission to perform this action.' });
+      res
+        .status(403)
+        .json({ error: "You do not have permission to perform this action." });
       return;
     }
     next();
