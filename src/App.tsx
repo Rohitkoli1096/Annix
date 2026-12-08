@@ -39,7 +39,7 @@ import { DirectQrDownloadGate, OfflineIndicator } from './components/PWAControls
 import { SettingsView } from './components/SettingsView.tsx';
 import { SubscriptionView } from './components/SubscriptionView.tsx';
 import { SuperAdminConsole } from './components/SuperAdminConsole.tsx';
-import { apiFetch, formatINR, logoutSession, resolveApiUrl, setAuthToken } from './lib/api.ts';
+import { ApiError, apiFetch, formatINR, logoutSession, resolveApiUrl, setAuthToken } from './lib/api.ts';
 import { setAnalyticsUserContext } from './lib/analytics.ts';
 import { setClarityTag } from './lib/clarity.ts';
 import { useLanguage } from './lib/i18n.tsx';
@@ -311,14 +311,27 @@ export default function App() {
     [selectedMonth]
   );
 
-  // Restore persisted user session across page refresh (via HttpOnly cookie)
+  // Restore persisted user session across page refresh & PWA reopen (via HttpOnly cookie)
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      try {
-        const me = await apiFetch<{ user: PublicUser; messConfig: MessConfigPublic; seatStats: SeatStats }>(
+      const fetchMe = () =>
+        apiFetch<{ user: PublicUser; messConfig: MessConfigPublic; seatStats: SeatStats }>(
           '/api/auth/me'
         );
+
+      try {
+        let me: { user: PublicUser; messConfig: MessConfigPublic; seatStats: SeatStats };
+        try {
+          me = await fetchMe();
+        } catch (firstErr) {
+          if (firstErr instanceof ApiError && (firstErr.status === 401 || firstErr.status === 403)) {
+            throw firstErr;
+          }
+          await new Promise((r) => setTimeout(r, 700));
+          if (cancelled) return;
+          me = await fetchMe();
+        }
         if (cancelled) return;
         setUser(me.user);
         if (me.user.role !== 'SUPER_ADMIN') {

@@ -5,6 +5,15 @@ import type { PublicUser, UserRole } from '../src/types.ts';
 import type { StoredUser } from './types.ts';
 
 export const SESSION_COOKIE_NAME = 'messmate_session';
+export const PERSISTENT_SESSION_MAX_AGE_SECONDS = 365 * 24 * 60 * 60; // 365 days (persists until explicit logout)
+
+export function createDeviceSessionToken(): string {
+  return `ds_${crypto.randomBytes(32).toString('hex')}`;
+}
+
+export function hashDeviceSessionToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
 
 let cachedJwtSecret: string | null = null;
 
@@ -78,6 +87,8 @@ export function toPublicUser(user: StoredUser, messId?: string, messName?: strin
 export interface AuthenticatedRequest extends Request {
   auth?: AuthTokenPayload;
   authViaCookie?: boolean;
+  deviceSessionToken?: string;
+  activeSessionToken?: string;
 }
 
 export function parseCookies(req: Request): Record<string, string> {
@@ -110,11 +121,13 @@ function isHttpsRequest(req: Request): boolean {
 
 export function setSessionCookie(req: Request, res: Response, token: string): void {
   const isHttps = isHttpsRequest(req);
+  const expiresAt = new Date(Date.now() + PERSISTENT_SESSION_MAX_AGE_SECONDS * 1000).toUTCString();
   const parts = [
     `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
     'Path=/',
     'HttpOnly',
-    'Max-Age=604800',
+    `Max-Age=${PERSISTENT_SESSION_MAX_AGE_SECONDS}`,
+    `Expires=${expiresAt}`,
   ];
   if (isHttps) {
     parts.push('SameSite=None', 'Secure', 'Partitioned');
@@ -205,6 +218,13 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
     res.status(401).json({ error: 'Authentication required. Please sign in.' });
     return;
   }
+  if (token.startsWith('ds_')) {
+    req.deviceSessionToken = token;
+    req.activeSessionToken = token;
+    req.authViaCookie = viaCookie;
+    next();
+    return;
+  }
   const payload = verifyAuthToken(token);
   if (!payload) {
     if (viaCookie) {
@@ -214,6 +234,7 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
     return;
   }
   req.auth = payload;
+  req.activeSessionToken = token;
   req.authViaCookie = viaCookie;
   next();
 }

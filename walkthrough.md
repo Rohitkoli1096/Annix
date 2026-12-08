@@ -1,4 +1,4 @@
- MessMate Platform Upgrade & Security Hardening Walkthrough
+# MessMate Platform Upgrade & Security Hardening Walkthrough
 
 Handcrafted by Rohit Koli (`rohitkoli97p@gmail.com`).
 

@@ -47,7 +47,16 @@ export function getApiBaseUrl(): string {
     typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL
       ? String(import.meta.env.VITE_API_BASE_URL).trim()
       : '';
-  return (configured || DEFAULT_API_BASE_URL).replace(/\/+$/, '');
+  if (configured) {
+    return configured.replace(/\/+$/, '');
+  }
+  if (typeof window !== 'undefined') {
+    const protocol = window.location.protocol;
+    if (protocol === 'http:' || protocol === 'https:') {
+      return '';
+    }
+  }
+  return DEFAULT_API_BASE_URL.replace(/\/+$/, '');
 }
 
 export function resolveApiUrl(path: string): string {

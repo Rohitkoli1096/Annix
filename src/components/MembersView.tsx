@@ -602,31 +602,40 @@ export const MembersView: React.FC<MembersViewProps> = ({
       {/* Directory */}
       <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
         <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-slate-900">
-          <div className="grid grid-cols-3 sm:inline-flex gap-1 rounded-xl bg-[#F7FAF8] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1 w-full lg:w-auto">
-            {(['ACTIVE', 'ARCHIVED', 'RESIGNED', 'REMOVED', 'STAFF', 'ALL'] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setFilter(tab)}
-                className={`rounded-lg px-2 sm:px-3 py-1.5 text-[11.5px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap text-center ${
-                  filter === tab
-                    ? 'bg-[#1B5E3A] text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                {tab === 'ACTIVE'
-                  ? `Active (${seatStats.activeCount})`
-                  : tab === 'ARCHIVED'
-                    ? `Archived (${seatStats.archivedCount})`
-                    : tab === 'RESIGNED'
-                      ? `Resigned (${resignedCount})`
-                      : tab === 'REMOVED'
-                        ? `Removed (${removedCount})`
-                        : tab === 'STAFF'
-                          ? `Staff (${seatStats.staffCount})`
-                          : 'All'}
-              </button>
-            ))}
+          <div className="grid grid-cols-3 sm:inline-flex rounded-xl bg-[#F7FAF8] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden w-full lg:w-auto">
+            {(['ACTIVE', 'ARCHIVED', 'RESIGNED', 'REMOVED', 'STAFF', 'ALL'] as const).map((tab, idx) => {
+              const active = filter === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setFilter(tab)}
+                  className={`px-2.5 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap text-center ${
+                    idx % 3 !== 0 ? 'border-l border-slate-200 dark:border-slate-700' : ''
+                  } ${
+                    idx >= 3 ? 'border-t sm:border-t-0 border-slate-200 dark:border-slate-700' : ''
+                  } ${
+                    idx > 0 && idx % 3 === 0 ? 'sm:border-l sm:border-slate-200 dark:sm:border-slate-700' : ''
+                  } ${
+                    active
+                      ? 'bg-[#1B5E3A] text-white'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-emerald-50/70 dark:hover:bg-slate-700/60 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {tab === 'ACTIVE'
+                    ? `Active (${seatStats.activeCount})`
+                    : tab === 'ARCHIVED'
+                      ? `Archived (${seatStats.archivedCount})`
+                      : tab === 'RESIGNED'
+                        ? `Resigned (${resignedCount})`
+                        : tab === 'REMOVED'
+                          ? `Removed (${removedCount})`
+                          : tab === 'STAFF'
+                            ? `Staff (${seatStats.staffCount})`
+                            : 'All'}
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">

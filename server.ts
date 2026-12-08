@@ -16,15 +16,17 @@ import {
 } from './server/ai.ts';
 import {
   type AuthenticatedRequest,
+  type AuthTokenPayload,
   clearSessionCookie,
+  createDeviceSessionToken,
   csrfCookieGuard,
   extractSessionToken,
   getJwtSecret,
+  hashDeviceSessionToken,
   hashPassword,
   requireAuth as jwtRequireAuth,
   requireRole,
   setSessionCookie,
-  signAuthToken,
   toPublicUser,
   verifyAuthToken,
   verifyPassword,
@@ -132,11 +134,63 @@ import type {
   UserRole,
 } from './src/types.ts';
 import type {
+  DeviceSessionRecord,
   MandairyDatabase,
   MenuPollRecord,
   MessWorkspaceRecord,
   StoredUser,
 } from './server/types.ts';
+
+function createPersistedDeviceSession(
+  rootDb: MandairyDatabase,
+  user: Pick<StoredUser, 'id' | 'role' | 'email'>,
+  messId?: string
+): string {
+  const token = createDeviceSessionToken();
+  const now = new Date().toISOString();
+  const resolvedMessId = messId ?? (user.role === 'SUPER_ADMIN' ? 'PLATFORM' : 'main-mess');
+  const record: DeviceSessionRecord = {
+    id: `sess_${crypto.randomUUID()}`,
+    tokenHash: hashDeviceSessionToken(token),
+    userId: user.id,
+    role: user.role,
+    email: user.email,
+    messId: resolvedMessId,
+    createdAt: now,
+    lastSeenAt: now,
+  };
+  if (!Array.isArray(rootDb.deviceSessions)) {
+    rootDb.deviceSessions = [];
+  }
+  rootDb.deviceSessions.unshift(record);
+  if (rootDb.deviceSessions.length > 500) {
+    rootDb.deviceSessions = rootDb.deviceSessions.slice(0, 500);
+  }
+  return token;
+}
+
+async function resolveAuthPayloadFromToken(
+  token: string | null,
+  preloadedDb?: MandairyDatabase
+): Promise<{ payload: AuthTokenPayload | null; rootDb?: MandairyDatabase }> {
+  if (!token) return { payload: null, rootDb: preloadedDb };
+  if (token.startsWith('ds_')) {
+    const rootDb = preloadedDb ?? (await readDb());
+    const tokenHash = hashDeviceSessionToken(token);
+    const sess = (rootDb.deviceSessions ?? []).find((s) => s.tokenHash === tokenHash);
+    if (!sess) return { payload: null, rootDb };
+    return {
+      payload: {
+        userId: sess.userId,
+        role: sess.role,
+        email: sess.email,
+        messId: sess.messId,
+      },
+      rootDb,
+    };
+  }
+  return { payload: verifyAuthToken(token), rootDb: preloadedDb };
+}
 
 function toPublicPoll(poll: MenuPollRecord, userId: string): MenuPollPublic {
   const totalVotes = poll.options.reduce((sum, opt) => sum + opt.voterIds.length, 0);
@@ -597,8 +651,23 @@ async function requireAuth(
 ): Promise<void> {
   jwtRequireAuth(req, res, async () => {
     try {
-      if (!req.auth) return;
       const rootDb = await readDb();
+      if (!req.auth && req.deviceSessionToken) {
+        const tokenHash = hashDeviceSessionToken(req.deviceSessionToken);
+        const sess = (rootDb.deviceSessions ?? []).find((s) => s.tokenHash === tokenHash);
+        if (!sess) {
+          if (req.authViaCookie) clearSessionCookie(req, res);
+          res.status(401).json({ error: 'Session expired or signed out. Please sign in again.' });
+          return;
+        }
+        req.auth = {
+          userId: sess.userId,
+          role: sess.role,
+          email: sess.email,
+          messId: sess.messId,
+        };
+      }
+      if (!req.auth) return;
       const found = findUserAcrossPlatform(rootDb, {
         userId: req.auth.userId,
         preferredMessId: req.auth.messId,
@@ -993,28 +1062,32 @@ async function startServer() {
   app.use('/api', csrfCookieGuard);
 
   // Enforce Strict Tenant Privacy Isolation: SUPER_ADMIN cannot access individual mess tenant APIs
-  app.use('/api', (req, res, next) => {
-    const allowedForSuperAdmin =
-      req.path.startsWith('/super-admin/') ||
-      req.path.startsWith('/auth/') ||
-      req.path === '/health' ||
-      req.path.startsWith('/public/') ||
-      req.path.startsWith('/download/') ||
-      req.path.startsWith('/uploads/') ||
-      req.path === '/payments/razorpay/webhook' ||
-      /^\/subscription\/orders\/[^/]+\/verify$/.test(req.path);
-    if (!allowedForSuperAdmin) {
-      const { token } = extractSessionToken(req);
-      const payload = token ? verifyAuthToken(token) : null;
-      if (payload?.role === 'SUPER_ADMIN') {
-        res.status(403).json({
-          error:
-            'Tenant privacy lock: Website Owner cannot view or manage individual mess operations, member profiles, attendance, or member payments.',
-        });
-        return;
+  app.use('/api', async (req, res, next) => {
+    try {
+      const allowedForSuperAdmin =
+        req.path.startsWith('/super-admin/') ||
+        req.path.startsWith('/auth/') ||
+        req.path === '/health' ||
+        req.path.startsWith('/public/') ||
+        req.path.startsWith('/download/') ||
+        req.path.startsWith('/uploads/') ||
+        req.path === '/payments/razorpay/webhook' ||
+        /^\/subscription\/orders\/[^/]+\/verify$/.test(req.path);
+      if (!allowedForSuperAdmin) {
+        const { token } = extractSessionToken(req);
+        const { payload } = await resolveAuthPayloadFromToken(token);
+        if (payload?.role === 'SUPER_ADMIN') {
+          res.status(403).json({
+            error:
+              'Tenant privacy lock: Website Owner cannot view or manage individual mess operations, member profiles, attendance, or member payments.',
+          });
+          return;
+        }
       }
+      next();
+    } catch (err) {
+      next(err);
     }
-    next();
   });
 
   // Safe local file serving for uploaded QR images & payment proofs (proof assets require tenant-scoped authorization)
@@ -1028,7 +1101,7 @@ async function startServer() {
     const assetUrl = `/api/uploads/${filename}`;
     if (filename.startsWith('subscription_proof_')) {
       const { token } = extractSessionToken(req);
-      const payload = token ? verifyAuthToken(token) : null;
+      const { payload, rootDb: loadedDb } = await resolveAuthPayloadFromToken(token);
       if (!payload) {
         res.status(401).json({ error: 'Authentication required to access subscription proof.' });
         return;
@@ -1037,7 +1110,7 @@ async function startServer() {
         res.status(403).json({ error: 'Admin access required for subscription proof assets.' });
         return;
       }
-      const rootDb = await readDb();
+      const rootDb = loadedDb ?? (await readDb());
       if (payload.role === 'ADMIN') {
         const ws = resolveMessWorkspaceStrict(rootDb, payload.messId);
         const owned = Boolean(ws?.subscriptionOrders.some((o) => o.proofImageUrl === assetUrl));
@@ -1057,7 +1130,7 @@ async function startServer() {
       res.setHeader('Cache-Control', 'private, no-store');
     } else if (filename.startsWith('payment_proof_')) {
       const { token } = extractSessionToken(req);
-      const payload = token ? verifyAuthToken(token) : null;
+      const { payload, rootDb: loadedDb } = await resolveAuthPayloadFromToken(token);
       if (!payload) {
         res.status(401).json({ error: 'Authentication required to access payment proof.' });
         return;
@@ -1066,7 +1139,7 @@ async function startServer() {
         res.status(403).json({ error: 'Tenant privacy lock: Website Owner cannot view member payment proofs.' });
         return;
       }
-      const rootDb = await readDb();
+      const rootDb = loadedDb ?? (await readDb());
       const ws = resolveMessWorkspaceStrict(rootDb, payload.messId);
       const payment = ws?.payments.find((p) => p.proofImageUrl === assetUrl);
       if (!payment) {
@@ -1334,7 +1407,8 @@ async function startServer() {
           messName: 'Annix Platform',
         };
         rootDb.superAdmins.push(owner);
-        return { owner };
+        const token = createPersistedDeviceSession(rootDb, owner, 'PLATFORM');
+        return { owner, token };
       });
 
       if ('error' in result) {
@@ -1342,7 +1416,7 @@ async function startServer() {
         return;
       }
 
-      const token = signAuthToken(result.owner, 'PLATFORM');
+      const token = result.token;
       setSessionCookie(req, res, token);
       res.status(201).json({
         token,
@@ -1403,7 +1477,8 @@ async function startServer() {
           joinedAt: now,
         };
         db.users.push(admin);
-        return { admin, messId: db.messConfig.id, messName: db.messConfig.name };
+        const token = createPersistedDeviceSession(db, admin, db.messConfig.id);
+        return { admin, messId: db.messConfig.id, messName: db.messConfig.name, token };
       });
 
       if ('error' in result) {
@@ -1411,7 +1486,7 @@ async function startServer() {
         return;
       }
 
-      const token = signAuthToken(result.admin, result.messId);
+      const token = result.token;
       setSessionCookie(req, res, token);
       const portalUrl = resolvePortalBaseUrl(req);
       setImmediate(() => {
@@ -1486,20 +1561,24 @@ async function startServer() {
           rootDb.messConfig.name = messName.trim();
           rootDb.messConfig.paymentQr.payeeName = messName.trim();
           rootDb.users.push(admin);
+          const token = createPersistedDeviceSession(rootDb, admin, rootDb.messConfig.id);
           return {
             admin,
             messId: rootDb.messConfig.id,
             messName: rootDb.messConfig.name,
+            token,
           };
         }
 
         const ws = createMessWorkspace({ name: messName.trim() });
         ws.users.push(admin);
         rootDb.messes.push(ws);
+        const token = createPersistedDeviceSession(rootDb, admin, ws.messConfig.id);
         return {
           admin,
           messId: ws.messConfig.id,
           messName: ws.messConfig.name,
+          token,
         };
       });
 
@@ -1508,7 +1587,7 @@ async function startServer() {
         return;
       }
 
-      const token = signAuthToken(result.admin, result.messId);
+      const token = result.token;
       setSessionCookie(req, res, token);
       const portalUrl = resolvePortalBaseUrl(req);
       setImmediate(() => {
@@ -1558,7 +1637,7 @@ async function startServer() {
       res.status(403).json({ error: 'This mess workspace is temporarily suspended. Contact the website owner.' });
       return;
     }
-    const token = signAuthToken(found.user, found.messId);
+    const token = await updateDb((db) => createPersistedDeviceSession(db, found.user, found.messId));
     setSessionCookie(req, res, token);
     res.json({ token, user: toPublicUser(found.user, found.messId, found.messName) });
   });
@@ -1818,10 +1897,12 @@ async function startServer() {
             return { error: 'This mess workspace is temporarily suspended.', status: 403 as const };
           }
           existing.user.googleSub = profile.sub;
+          const token = createPersistedDeviceSession(rootDb, existing.user, existing.messId);
           return {
             user: existing.user,
             messId: existing.messId,
             messName: existing.messName,
+            token,
           };
         }
 
@@ -1844,7 +1925,8 @@ async function startServer() {
             joinedAt: now,
           };
           rootDb.superAdmins.push(owner);
-          return { user: owner, messId: 'PLATFORM', messName: 'Annix Platform' };
+          const token = createPersistedDeviceSession(rootDb, owner, 'PLATFORM');
+          return { user: owner, messId: 'PLATFORM', messName: 'Annix Platform', token };
         }
 
         const hasAdmin = rootDb.users.some((u) => u.role === 'ADMIN');
@@ -1871,11 +1953,13 @@ async function startServer() {
             joinedAt: now,
           };
           rootDb.users.push(admin);
+          const token = createPersistedDeviceSession(rootDb, admin, rootDb.messConfig.id);
           return {
             user: admin,
             messId: rootDb.messConfig.id,
             messName: rootDb.messConfig.name,
             newlyRegisteredMess: true as const,
+            token,
           };
         }
 
@@ -1890,7 +1974,7 @@ async function startServer() {
         res.status(result.status ?? 400).json({ error: result.error });
         return;
       }
-      const token = signAuthToken(result.user, result.messId);
+      const token = result.token;
       setSessionCookie(req, res, token);
       if ('newlyRegisteredMess' in result && result.newlyRegisteredMess) {
         const portalUrl = resolvePortalBaseUrl(req);
@@ -1960,10 +2044,12 @@ async function startServer() {
             return { error: 'This mess workspace is temporarily suspended.', status: 403 as const };
           }
           existing.user.googleSub = decoded.uid;
+          const token = createPersistedDeviceSession(rootDb, existing.user, existing.messId);
           return {
             user: existing.user,
             messId: existing.messId,
             messName: existing.messName,
+            token,
           };
         }
 
@@ -1986,7 +2072,8 @@ async function startServer() {
             joinedAt: now,
           };
           rootDb.superAdmins.push(owner);
-          return { user: owner, messId: 'PLATFORM', messName: 'Annix Platform' };
+          const token = createPersistedDeviceSession(rootDb, owner, 'PLATFORM');
+          return { user: owner, messId: 'PLATFORM', messName: 'Annix Platform', token };
         }
 
         const hasAdmin = rootDb.users.some((u) => u.role === 'ADMIN');
@@ -2013,11 +2100,13 @@ async function startServer() {
             joinedAt: now,
           };
           rootDb.users.push(admin);
+          const token = createPersistedDeviceSession(rootDb, admin, rootDb.messConfig.id);
           return {
             user: admin,
             messId: rootDb.messConfig.id,
             messName: rootDb.messConfig.name,
             newlyRegisteredMess: true as const,
+            token,
           };
         }
 
@@ -2039,7 +2128,7 @@ async function startServer() {
         messId: result.messId,
       });
 
-      const token = signAuthToken(result.user, result.messId);
+      const token = result.token;
       setSessionCookie(req, res, token);
       if ('newlyRegisteredMess' in result && result.newlyRegisteredMess) {
         const portalUrl = resolvePortalBaseUrl(req);
@@ -2062,7 +2151,20 @@ async function startServer() {
     }
   });
 
-  app.post('/api/auth/logout', (req, res) => {
+  app.post('/api/auth/logout', async (req, res) => {
+    const { token } = extractSessionToken(req);
+    if (token && token.startsWith('ds_')) {
+      const tokenHash = hashDeviceSessionToken(token);
+      try {
+        await updateDb((rootDb) => {
+          if (Array.isArray(rootDb.deviceSessions)) {
+            rootDb.deviceSessions = rootDb.deviceSessions.filter((s) => s.tokenHash !== tokenHash);
+          }
+        });
+      } catch {
+        // Always clear cookie even if session revocation write fails
+      }
+    }
     clearSessionCookie(req, res);
     res.json({ ok: true });
   });
@@ -2094,6 +2196,10 @@ async function startServer() {
       clearSessionCookie(req, res);
       res.status(403).json({ error: 'This mess workspace is temporarily suspended.' });
       return;
+    }
+
+    if (req.authViaCookie && req.activeSessionToken) {
+      setSessionCookie(req, res, req.activeSessionToken);
     }
 
     if (found.user.role === 'SUPER_ADMIN') {

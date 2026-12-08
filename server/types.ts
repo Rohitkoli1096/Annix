@@ -20,6 +20,7 @@ import type {
   RemovedMemberRecord,
   SubscriptionOrderRecord,
   SupportTicket,
+  UserRole,
   WhatsAppLogRecord,
 } from '../src/types.ts';
 
@@ -109,9 +110,21 @@ export interface MessWorkspaceRecord {
   emailLogs: EmailLogRecord[];
 }
 
+export interface DeviceSessionRecord {
+  id: string;
+  tokenHash: string;
+  userId: string;
+  role: UserRole;
+  email: string;
+  messId: string;
+  createdAt: string;
+  lastSeenAt: string;
+}
+
 export interface MandairyDatabase extends MessWorkspaceRecord {
   superAdmins: StoredUser[];
   messes: MessWorkspaceRecord[];
   contactInquiries: ContactInquiryRecord[];
   newsletterSubscribers: NewsletterSubscriberRecord[];
+  deviceSessions?: DeviceSessionRecord[];
 }

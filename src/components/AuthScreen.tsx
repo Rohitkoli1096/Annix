@@ -328,11 +328,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         const statusRes = statusResult.value;
         if (statusRes && typeof statusRes === 'object' && 'needsAdminSetup' in statusRes) {
           setStatus(statusRes);
-          if (statusRes.needsAdminSetup) {
-            setAuthMode('BOOTSTRAP_ADMIN');
-          } else {
-            setAuthMode('LOGIN');
-          }
         }
       } else {
         errors.push(statusResult.reason instanceof Error ? statusResult.reason.message : 'Auth status failed');
@@ -390,9 +385,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         },
         body: JSON.stringify({
           idToken,
-          claimAdmin: authMode === 'BOOTSTRAP_ADMIN' || Boolean(status?.needsAdminSetup),
+          claimAdmin: authMode === 'BOOTSTRAP_ADMIN',
           claimSuperAdmin: authMode === 'BOOTSTRAP_SUPER',
-          messName: authMode === 'BOOTSTRAP_ADMIN' || Boolean(status?.needsAdminSetup) ? messName : undefined,
+          messName: authMode === 'BOOTSTRAP_ADMIN' ? messName : undefined,
         }),
       });
       setAuthToken(authRes.token);
@@ -415,10 +410,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
     if (plan) {
       setIntendedPlan(plan);
       setIntendedCycle(pricingCycle);
-      setAuthMode(initialMode ?? (status?.needsAdminSetup ? 'BOOTSTRAP_ADMIN' : 'LOGIN'));
+      setAuthMode(initialMode ?? 'LOGIN');
     } else {
       setIntendedPlan(null);
-      setAuthMode(initialMode ?? (status?.needsAdminSetup ? 'BOOTSTRAP_ADMIN' : 'LOGIN'));
+      setAuthMode(initialMode ?? 'LOGIN');
     }
     setAuthModalOpen(true);
   };
@@ -761,7 +756,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
               onClick={() => openAuthFor()}
               className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#F96E2A] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#e55d1b] transition-colors cursor-pointer whitespace-nowrap"
             >
-              {status?.needsAdminSetup ? t('auth.setupWorkspace', 'Setup Mess Admin') : t('auth.signIn', 'Sign In')}
+              {t('auth.signIn', 'Sign In')}
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -1561,7 +1556,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
               onClick={() => openAuthFor()}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B5E3A] px-4 py-2 text-xs font-bold text-white hover:bg-[#14472B] shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span>{status?.needsAdminSetup ? t('auth.setupWorkspace', 'Setup Workspace') : t('auth.signIn', 'Sign In')}</span>
+              <span>{t('auth.signIn', 'Sign In')}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
             <button
@@ -1652,11 +1647,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                       onClick={() => openAuthFor()}
                       className="min-h-[42px] inline-flex items-center gap-2 rounded-lg bg-[#1B5E3A] px-4 py-2.5 text-[13px] font-bold text-white hover:bg-[#14472B] shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      <span>
-                        {status?.needsAdminSetup
-                          ? t('hero.ctaSetup', 'Initialize Mess Admin')
-                          : t('hero.ctaPrimary', 'Sign In to Workspace')}
-                      </span>
+                      <span>{t('hero.ctaPrimary', 'Sign In to Workspace')}</span>
                       <ArrowRight className="h-4 w-4" />
                     </button>
                     <button
@@ -1994,7 +1985,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                               <div className="pt-2 border-t border-slate-200/80 space-y-0.5">
                                 <button
                                   type="button"
-                                  onClick={() => openAuthFor(undefined, status?.needsAdminSetup ? 'BOOTSTRAP_ADMIN' : 'REGISTER_MESS')}
+                                  onClick={() => openAuthFor(undefined, 'REGISTER_MESS')}
                                   className="w-full text-left px-2 py-1 text-[10px] font-semibold text-slate-600 hover:text-[#1B5E3A] cursor-pointer truncate"
                                 >
                                   + New Mess
@@ -3214,7 +3205,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                             </span>
                             <button
                               type="button"
-                              onClick={() => openAuthFor(undefined, status?.needsAdminSetup ? 'BOOTSTRAP_ADMIN' : 'REGISTER_MESS')}
+                              onClick={() => openAuthFor(undefined, 'REGISTER_MESS')}
                               className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg bg-[#F96E2A] px-4 py-2 text-xs font-bold text-white hover:bg-[#e55d1b] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                             >
                               <span>Launch This Setup</span>
@@ -3731,12 +3722,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                       <div>
                         <button
                           type="button"
-                          onClick={() =>
-                            openAuthFor(undefined, status?.needsAdminSetup ? 'BOOTSTRAP_ADMIN' : 'REGISTER_MESS')
-                          }
+                          onClick={() => openAuthFor(undefined, 'REGISTER_MESS')}
                           className="inline-flex items-center gap-1 text-xs font-bold text-[#1B5E3A] hover:underline cursor-pointer"
                         >
-                          <span>{status?.needsAdminSetup ? 'Setup Admin' : 'Register Mess'}</span>
+                          <span>Register Mess</span>
                           <ArrowRight className="h-3 w-3" />
                         </button>
                       </div>
@@ -3903,10 +3892,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => openAuthFor(undefined, status?.needsAdminSetup ? 'BOOTSTRAP_ADMIN' : 'REGISTER_MESS')}
+                    onClick={() => openAuthFor(undefined, 'REGISTER_MESS')}
                     className="min-h-[42px] inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-900 hover:border-[#1B5E3A] hover:text-[#1B5E3A] shadow-2xs transition-colors cursor-pointer whitespace-nowrap self-start md:self-auto"
                   >
-                    <span>{status?.needsAdminSetup ? 'Initialize Primary Mess' : 'Launch Another Mess Workspace'}</span>
+                    <span>Launch Mess Workspace</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -4269,8 +4258,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                       'Unlock Pantry Inventory, AI Planner, Custom QR Rotation, Excel Exports & Real Email Automation.',
                       'Generate monthly bills, verify submitted UTR screenshots, and download official receipts.',
                     ],
-                    ctaLabel: status?.needsAdminSetup ? 'Setup Mess Admin' : 'Launch or Sign In as Mess Admin',
-                    mode: status?.needsAdminSetup ? ('BOOTSTRAP_ADMIN' as const) : ('REGISTER_MESS' as const),
+                    ctaLabel: 'Launch or Sign In as Mess Admin',
+                    mode: 'LOGIN' as const,
                   },
                   STAFF: {
                     kicker: 'Fast Counter & Kitchen Execution',

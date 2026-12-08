@@ -150,6 +150,7 @@ export function createInitialDatabase(): MandairyDatabase {
     messes: [],
     contactInquiries: [],
     newsletterSubscribers: [],
+    deviceSessions: [],
   };
 }
 
@@ -286,6 +287,7 @@ function hydrateDatabase(parsed: Partial<MandairyDatabase>): MandairyDatabase {
     messes,
     contactInquiries: Array.isArray(parsed.contactInquiries) ? parsed.contactInquiries : [],
     newsletterSubscribers: Array.isArray(parsed.newsletterSubscribers) ? parsed.newsletterSubscribers : [],
+    deviceSessions: Array.isArray(parsed.deviceSessions) ? parsed.deviceSessions : [],
   };
 }
 
