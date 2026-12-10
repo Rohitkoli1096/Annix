@@ -72,6 +72,8 @@ import type {
   SubscriptionPlanCatalogItem,
   SubscriptionPlanId,
 } from '../types.ts';
+import { AnimatePresence, motion } from 'motion/react';
+import { LoginSuccessAnimation } from './ActionFeedbackMotion.tsx';
 import { BrandLogoLoader } from './AppReloadSplash.tsx';
 import { BRAND_ICON_SRC, BRAND_LOGO_FULL, AnnixWordmark, BrandMark } from './BrandMark.tsx';
 import { DownloadAppModal, PWAInstallButton, type DeviceTab } from './PWAControls.tsx';
@@ -228,6 +230,26 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
   const [intendedCycle, setIntendedCycle] = useState<SubscriptionBillingCycle>('MONTHLY');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [loginSuccessState, setLoginSuccessState] = useState<{
+    user: PublicUser;
+    intent?: PostAuthIntent;
+  } | null>(null);
+  const loginCompleteTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (loginCompleteTimerRef.current) {
+        window.clearTimeout(loginCompleteTimerRef.current);
+      }
+    };
+  }, []);
+
+  const completeLoginWithAnimation = (authedUser: PublicUser, intent?: PostAuthIntent) => {
+    setLoginSuccessState({ user: authedUser, intent });
+    loginCompleteTimerRef.current = window.setTimeout(() => {
+      onAuthenticated(authedUser, intent);
+    }, 680);
+  };
 
   // Forgot Password Recovery State
   const [forgotStep, setForgotStep] = useState<'EMAIL' | 'VERIFY' | 'SENT'>('EMAIL');
@@ -388,7 +410,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         }),
       });
       setAuthToken(authRes.token);
-      onAuthenticated(authRes.user, buildIntent());
+      completeLoginWithAnimation(authRes.user, buildIntent());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Google Sign-In failed.');
     } finally {
@@ -458,7 +480,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         }),
       });
       setAuthToken(res.token);
-      onAuthenticated(res.user, buildIntent());
+      completeLoginWithAnimation(res.user, buildIntent());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not complete admin setup.');
     } finally {
@@ -487,7 +509,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         }),
       });
       setAuthToken(res.token);
-      onAuthenticated(res.user);
+      completeLoginWithAnimation(res.user);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not initialize Website Owner account.');
     } finally {
@@ -517,7 +539,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         }),
       });
       setAuthToken(res.token);
-      onAuthenticated(res.user, buildIntent());
+      completeLoginWithAnimation(res.user, buildIntent());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not register mess workspace.');
     } finally {
@@ -535,7 +557,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         body: JSON.stringify({ email, password }),
       });
       setAuthToken(res.token);
-      onAuthenticated(res.user, res.user.role === 'ADMIN' ? buildIntent() : undefined);
+      completeLoginWithAnimation(res.user, res.user.role === 'ADMIN' ? buildIntent() : undefined);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid email or password.');
     } finally {
@@ -773,8 +795,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
             ? 'Recover Account Password'
             : 'Annix Portal Sign In';
 
-  const renderUnifiedAuthForm = (isModalContext: boolean) => (
-    <div className="space-y-4">
+  const renderUnifiedAuthForm = (isModalContext: boolean) =>
+    loginSuccessState ? (
+      <LoginSuccessAnimation
+        userName={loginSuccessState.user.name}
+        roleLabel={loginSuccessState.user.messName || loginSuccessState.user.role}
+      />
+    ) : (
+      <motion.div
+        key={authMode}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-4"
+      >
       {intendedPlan && intendedPlan !== 'FREE' && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900">
           Selected plan: <strong>{intendedPlan}</strong> ({intendedCycle}) — sign in or register your mess to finish checkout.
@@ -1448,8 +1482,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
           )}
         </div>
       </div>
-    </div>
-  );
+      </motion.div>
+    );
 
   // Dedicated Mobile Device Direct Login Experience
   if (isMobileDevice) {
@@ -1460,7 +1494,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         </header>
 
         <main className="my-auto py-5 w-full max-w-md mx-auto">
-          <div className="rounded-3xl border border-emerald-950/10 bg-white overflow-hidden shadow-2xl">
+          <motion.div
+            initial={{ opacity: 0, y: 14, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+            className="rounded-3xl border border-emerald-950/10 bg-white overflow-hidden shadow-2xl"
+          >
             <div className="bg-gradient-to-r from-[#13462B] to-[#1B5E3A] px-5 py-4 text-white flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -1483,7 +1522,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
             </div>
 
             <div className="p-5">{renderUnifiedAuthForm(false)}</div>
-          </div>
+          </motion.div>
         </main>
 
         <footer className="text-center text-[11px] text-slate-600 space-y-2 pb-safe">
@@ -5093,38 +5132,49 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
       </footer>
 
       {/* Sign In / Multi-Mess Onboarding Modal (Auto-Detect Role) */}
-      {authModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm overflow-y-auto"
-          onClick={() => setAuthModalOpen(false)}
-        >
-          <div
-            className={`w-full ${
-              authMode === 'LOGIN' ? 'max-w-md' : 'max-w-lg'
-            } max-h-[92vh] overflow-y-auto rounded-3xl border border-emerald-950/15 bg-white shadow-2xl my-auto`}
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {authModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm overflow-y-auto"
+            onClick={() => !loginSuccessState && setAuthModalOpen(false)}
           >
-            <div className="bg-gradient-to-r from-[#13462B] to-[#1B5E3A] px-6 py-5 text-white flex items-center justify-between gap-3 sticky top-0 z-10">
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <AnnixWordmark size="xs" variant="inverted" />
+            <motion.div
+              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+              className={`w-full ${
+                authMode === 'LOGIN' ? 'max-w-md' : 'max-w-lg'
+              } max-h-[92vh] overflow-y-auto rounded-3xl border border-emerald-950/15 bg-white shadow-2xl my-auto`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-gradient-to-r from-[#13462B] to-[#1B5E3A] px-6 py-5 text-white flex items-center justify-between gap-3 sticky top-0 z-10">
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <AnnixWordmark size="xs" variant="inverted" />
+                  </div>
+                  <h2 className="font-display text-lg font-extrabold mt-0.5">{authHeaderTitle}</h2>
                 </div>
-                <h2 className="font-display text-lg font-extrabold mt-0.5">{authHeaderTitle}</h2>
+                <button
+                  type="button"
+                  disabled={Boolean(loginSuccessState)}
+                  onClick={() => setAuthModalOpen(false)}
+                  aria-label="Close sign in dialog"
+                  className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer disabled:opacity-40"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setAuthModalOpen(false)}
-                aria-label="Close sign in dialog"
-                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
-            <div className="p-6">{renderUnifiedAuthForm(true)}</div>
-          </div>
-        </div>
-      )}
+              <div className="p-6">{renderUnifiedAuthForm(true)}</div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <DownloadAppModal
         open={downloadModalOpen}

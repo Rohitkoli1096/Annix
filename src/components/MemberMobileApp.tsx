@@ -14,6 +14,7 @@ import {
   Clock,
   CreditCard,
   Download,
+  FileText,
   Flame,
   Globe,
   Home,
@@ -47,7 +48,15 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { apiFetch, formatINR, formatShortDate, resolveApiUrl } from '../lib/api.ts';
+import { exportMonthlyLedgerPdf } from '../lib/pdf.ts';
+import {
+  LoggedInDevicesPanel,
+  MealMarkedInlineBanner,
+  MealMarkedOverlay,
+  type MealMarkedFeedbackEvent,
+} from './ActionFeedbackMotion.tsx';
 import { LANGUAGE_FULL_NAMES, LanguageSelector, useLanguage } from '../lib/i18n.tsx';
 import { compressProfileImage } from '../lib/image.ts';
 import { formatMobileNumberInput, normalizeAndValidateMobile } from '../lib/phone.ts';
@@ -302,6 +311,7 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
     event: 'CHECK_IN' | 'CHECK_OUT';
     timestamp: string;
   } | null>(null);
+  const [mealMarkedFeedback, setMealMarkedFeedback] = useState<MealMarkedFeedbackEvent | null>(null);
   const [selectedMenuDate, setSelectedMenuDate] = useState(todayIST);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [rsvpBusy, setRsvpBusy] = useState<string | null>(null);
@@ -619,10 +629,19 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
         body: JSON.stringify({ mealType, date: todayIST }),
       });
       await onRefresh();
+      const ts = new Date().toISOString();
       setLastCheckInConfirmation({
         shift: mealType,
         event: 'CHECK_OUT',
-        timestamp: new Date().toISOString(),
+        timestamp: ts,
+      });
+      setMealMarkedFeedback({
+        id: `${mealType}_OUT_${Date.now()}`,
+        shift: mealType,
+        action: 'CHECK_OUT',
+        memberName: user.name,
+        memberCode: user.memberCode,
+        timestamp: ts,
       });
       setToast({
         type: 'ok',
@@ -651,10 +670,20 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
       stopCamera();
       await onRefresh();
       if (res.eventType === 'ATTENDANCE' && res.shift && (res.action === 'CHECK_IN' || res.action === 'CHECK_OUT')) {
+        const ts = new Date().toISOString();
         setLastCheckInConfirmation({
           shift: res.shift,
           event: res.action,
-          timestamp: new Date().toISOString(),
+          timestamp: ts,
+        });
+        setMealMarkedFeedback({
+          id: `${res.shift}_${res.action}_${Date.now()}`,
+          shift: res.shift,
+          action: res.action,
+          memberName: user.name,
+          memberCode: user.memberCode,
+          timestamp: ts,
+          detail: res.detail,
         });
         setToast({
           type: 'ok',
@@ -1184,36 +1213,71 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
     return (
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
         <div className="flex items-start justify-between gap-2">
-          <div>
-            <p className="font-display text-sm font-bold text-slate-900 dark:text-white">{label}</p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums">{windowStr}</p>
+          <div className="flex items-center gap-2 min-w-0">
+            <motion.span
+              key={`${mealType}-${checkedOut ? 'out' : checkedIn ? 'in' : 'idle'}`}
+              initial={{ scale: 0.85, opacity: 0.7 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+              className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 ${
+                checkedIn || checkedOut
+                  ? mealType === 'LUNCH'
+                    ? 'bg-amber-500 text-white shadow-xs'
+                    : 'bg-sky-600 text-white shadow-xs'
+                  : mealType === 'LUNCH'
+                    ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400'
+                    : 'bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400'
+              }`}
+            >
+              {mealType === 'LUNCH' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </motion.span>
+            <div className="min-w-0">
+              <p className="font-display text-sm font-bold text-slate-900 dark:text-white truncate">{label}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums truncate">{windowStr}</p>
+            </div>
           </div>
-          <span
-            className={`text-[11px] font-semibold font-mono tabular-nums ${
+          <motion.span
+            key={`${mealType}-badge-${checkedOut ? 'out' : checkedIn ? 'in' : 'idle'}`}
+            initial={{ opacity: 0, y: -3 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22 }}
+            className={`inline-flex items-center gap-1 text-[11px] font-semibold font-mono tabular-nums shrink-0 ${
               checkedOut
                 ? 'text-teal-700 dark:text-emerald-400'
                 : checkedIn
-                  ? 'text-orange-600 dark:text-orange-400'
+                  ? mealType === 'LUNCH'
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : 'text-sky-600 dark:text-sky-400'
                   : isOn
                     ? 'text-slate-500 dark:text-slate-400'
                     : 'text-rose-700 dark:text-rose-400'
             }`}
           >
+            {(checkedIn || checkedOut) && <CheckCircle2 className="h-3.5 w-3.5" />}
             {checkedOut
               ? `Completed${duration ? ` · ${duration}` : ''}`
               : checkedIn
-                ? 'Dining Now'
+                ? 'Marked ✓'
                 : isOn
                   ? 'Pending Entry'
                   : 'Meal OFF'}
-          </span>
+          </motion.span>
         </div>
 
         {/* 2-Step Shift Progress Indicator */}
-        <div className="h-1 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-          <div
-            className={`h-full rounded-full transition-all ${
-              checkedOut ? 'w-full bg-[#1B5E3A]' : checkedIn ? 'w-1/2 bg-[#F96E2A]' : 'w-0'
+        <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <motion.div
+            initial={false}
+            animate={{ width: checkedOut ? '100%' : checkedIn ? '55%' : '0%' }}
+            transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+            className={`h-full rounded-full ${
+              checkedOut
+                ? 'bg-[#1B5E3A]'
+                : checkedIn
+                  ? mealType === 'LUNCH'
+                    ? 'bg-gradient-to-r from-[#F96E2A] to-amber-500'
+                    : 'bg-gradient-to-r from-[#0EA5E9] to-[#1D5ED8]'
+                  : 'bg-transparent'
             }`}
           />
         </div>
@@ -1472,6 +1536,12 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
           : 'min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200'
       }`}
     >
+      {!isPreview && (
+        <MealMarkedOverlay
+          event={mealMarkedFeedback}
+          onDismiss={() => setMealMarkedFeedback(null)}
+        />
+      )}
       {isPreview && (
         <div className="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between gap-3 text-xs shrink-0">
           <span className="font-medium truncate">
@@ -2507,33 +2577,16 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
         {/* TAB 2: DIGITAL MESS PASS & TWO-TIME QR CHECK-IN / CHECK-OUT */}
         {activeTab === 'pass' && (
           <div key="pass" className="space-y-4 mm-page-transition">
-            {lastCheckInConfirmation && (
-              <section className="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/90 dark:bg-emerald-950/40 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-3.5">
-                  <div className="h-11 w-11 rounded-2xl bg-[#1B5E3A] text-white flex items-center justify-center shrink-0">
-                    <CheckCircle2 className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="font-display text-base font-bold text-slate-900 dark:text-white">
-                      {lastCheckInConfirmation.event === 'CHECK_IN'
-                        ? 'Attendance Marked!'
-                        : 'Shift Checked Out!'}
-                    </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                      {lastCheckInConfirmation.shift === 'LUNCH' ? 'Lunch' : 'Dinner'} shift recorded ·{' '}
-                      <span className="font-mono">{formatTimeIST(lastCheckInConfirmation.timestamp)}</span> IST
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setLastCheckInConfirmation(null)}
-                  className="min-h-[38px] rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-[#1B5E3A] dark:text-emerald-300 hover:bg-emerald-100/60 cursor-pointer self-start sm:self-center"
-                >
-                  Dismiss
-                </button>
-              </section>
-            )}
+            <AnimatePresence>
+              {lastCheckInConfirmation && (
+                <MealMarkedInlineBanner
+                  shift={lastCheckInConfirmation.shift}
+                  event={lastCheckInConfirmation.event}
+                  timestamp={lastCheckInConfirmation.timestamp}
+                  onDismiss={() => setLastCheckInConfirmation(null)}
+                />
+              )}
+            </AnimatePresence>
 
             <div className={`grid grid-cols-1 ${isPreview ? '' : 'lg:grid-cols-12'} gap-5`}>
               {/* Digital Member ID Card */}
@@ -2955,14 +3008,36 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
         {/* TAB 4: WALLET & FEE PAYMENT */}
         {activeTab === 'wallet' && (
           <div key="wallet" className="space-y-4 mm-page-transition">
-            <div className="flex items-center justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Billing Cycle</span>
-              <input
-                type="month"
-                value={selectedMonth}
-                onChange={(e) => e.target.value && onMonthChange(e.target.value)}
-                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100"
-              />
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+              <div className="flex items-center gap-2.5">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Billing Cycle</span>
+                <input
+                  type="month"
+                  value={selectedMonth}
+                  onChange={(e) => e.target.value && onMonthChange(e.target.value)}
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  void exportMonthlyLedgerPdf({
+                    messConfig,
+                    month: selectedMonth,
+                    members: [user],
+                    attendance,
+                    invoices,
+                    extras: [],
+                    payments,
+                    generatedBy: user.name,
+                    memberOnlyId: user.id,
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F7FAF8] dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-[#1B5E3A] dark:text-emerald-400 hover:border-[#1B5E3A] cursor-pointer whitespace-nowrap"
+              >
+                <FileText className="h-3.5 w-3.5 text-[#F96E2A] shrink-0" />
+                <span>Statement PDF</span>
+              </button>
             </div>
 
             {myInvoice && (
@@ -3489,6 +3564,9 @@ export const MemberMobileApp: React.FC<MemberMobileAppProps> = ({
                         >
                           <LogOut className="h-3.5 w-3.5" /> Sign Out of Annix
                         </button>
+                      )}
+                      {!isPreview && (
+                        <LoggedInDevicesPanel compact onCurrentDeviceRevoked={onSignOut} />
                       )}
                     </div>
                   </form>

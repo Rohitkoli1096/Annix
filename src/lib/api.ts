@@ -211,9 +211,12 @@ export function formatINR(amount: number): string {
 
 export function formatShortDate(dateStr: string): string {
   if (!dateStr) return '';
-  const parts = dateStr.split('-').map(Number);
-  if (parts.length !== 3) return dateStr;
-  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  const raw = String(dateStr).trim();
+  const datePartMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const dt = datePartMatch
+    ? new Date(Date.UTC(Number(datePartMatch[1]), Number(datePartMatch[2]) - 1, Number(datePartMatch[3])))
+    : new Date(raw);
+  if (Number.isNaN(dt.getTime())) return raw;
   return new Intl.DateTimeFormat('en-IN', {
     day: '2-digit',
     month: 'short',

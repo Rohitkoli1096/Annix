@@ -141,14 +141,57 @@ import type {
   StoredUser,
 } from './server/types.ts';
 
+function parseUserAgentSummary(uaRaw?: string): {
+  deviceType: 'MOBILE' | 'TABLET' | 'DESKTOP';
+  deviceLabel: string;
+  browser: string;
+  os: string;
+} {
+  const ua = (uaRaw || '').toString();
+  let deviceType: 'MOBILE' | 'TABLET' | 'DESKTOP' = 'DESKTOP';
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) {
+    deviceType = 'TABLET';
+  } else if (/Mobile|iPhone|iPod|Android.*Mobile|BlackBerry|IEMobile|Opera Mini/i.test(ua)) {
+    deviceType = 'MOBILE';
+  }
+
+  let os = 'Unknown OS';
+  if (/iPhone|iPad|iPod/i.test(ua)) os = /iPad/i.test(ua) ? 'iPadOS' : 'iOS';
+  else if (/Android/i.test(ua)) os = 'Android';
+  else if (/Windows NT/i.test(ua)) os = 'Windows';
+  else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+  else if (/Linux/i.test(ua)) os = 'Linux';
+
+  let browser = 'Web Browser';
+  if (/Edg\//i.test(ua)) browser = 'Edge';
+  else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
+  else if (/SamsungBrowser/i.test(ua)) browser = 'Samsung Internet';
+  else if (/Firefox|FxiOS/i.test(ua)) browser = 'Firefox';
+  else if (/CriOS|Chrome\//i.test(ua)) browser = 'Chrome';
+  else if (/Safari\//i.test(ua)) browser = 'Safari';
+
+  const deviceLabel =
+    os === 'Unknown OS'
+      ? deviceType === 'MOBILE'
+        ? `${browser} Mobile`
+        : deviceType === 'TABLET'
+          ? `${browser} Tablet`
+          : `${browser} Desktop`
+      : `${browser} on ${os}`;
+
+  return { deviceType, deviceLabel, browser, os };
+}
+
 function createPersistedDeviceSession(
   rootDb: MandairyDatabase,
   user: Pick<StoredUser, 'id' | 'role' | 'email'>,
-  messId?: string
+  messId?: string,
+  req?: express.Request
 ): string {
   const token = createDeviceSessionToken();
   const now = new Date().toISOString();
   const resolvedMessId = messId ?? (user.role === 'SUPER_ADMIN' ? 'PLATFORM' : 'main-mess');
+  const uaInfo = parseUserAgentSummary(req?.get('user-agent'));
   const record: DeviceSessionRecord = {
     id: `sess_${crypto.randomUUID()}`,
     tokenHash: hashDeviceSessionToken(token),
@@ -156,6 +199,10 @@ function createPersistedDeviceSession(
     role: user.role,
     email: user.email,
     messId: resolvedMessId,
+    deviceType: uaInfo.deviceType,
+    deviceLabel: uaInfo.deviceLabel,
+    browser: uaInfo.browser,
+    os: uaInfo.os,
     createdAt: now,
     lastSeenAt: now,
   };
@@ -1418,7 +1465,7 @@ async function startServer() {
           messName: 'Annix Platform',
         };
         rootDb.superAdmins.push(owner);
-        const token = createPersistedDeviceSession(rootDb, owner, 'PLATFORM');
+        const token = createPersistedDeviceSession(rootDb, owner, 'PLATFORM', req);
         return { owner, token };
       });
 
@@ -1488,7 +1535,7 @@ async function startServer() {
           joinedAt: now,
         };
         db.users.push(admin);
-        const token = createPersistedDeviceSession(db, admin, db.messConfig.id);
+        const token = createPersistedDeviceSession(db, admin, db.messConfig.id, req);
         return { admin, messId: db.messConfig.id, messName: db.messConfig.name, token };
       });
 
@@ -1572,7 +1619,7 @@ async function startServer() {
           rootDb.messConfig.name = messName.trim();
           rootDb.messConfig.paymentQr.payeeName = messName.trim();
           rootDb.users.push(admin);
-          const token = createPersistedDeviceSession(rootDb, admin, rootDb.messConfig.id);
+          const token = createPersistedDeviceSession(rootDb, admin, rootDb.messConfig.id, req);
           return {
             admin,
             messId: rootDb.messConfig.id,
@@ -1584,7 +1631,7 @@ async function startServer() {
         const ws = createMessWorkspace({ name: messName.trim() });
         ws.users.push(admin);
         rootDb.messes.push(ws);
-        const token = createPersistedDeviceSession(rootDb, admin, ws.messConfig.id);
+        const token = createPersistedDeviceSession(rootDb, admin, ws.messConfig.id, req);
         return {
           admin,
           messId: ws.messConfig.id,
@@ -1648,7 +1695,7 @@ async function startServer() {
       res.status(403).json({ error: 'This mess workspace is temporarily suspended. Contact the website owner.' });
       return;
     }
-    const token = await updateDb((db) => createPersistedDeviceSession(db, found.user, found.messId));
+    const token = await updateDb((db) => createPersistedDeviceSession(db, found.user, found.messId, req));
     setSessionCookie(req, res, token);
     res.json({ token, user: toPublicUser(found.user, found.messId, found.messName) });
   });
@@ -1908,7 +1955,7 @@ async function startServer() {
             return { error: 'This mess workspace is temporarily suspended.', status: 403 as const };
           }
           existing.user.googleSub = profile.sub;
-          const token = createPersistedDeviceSession(rootDb, existing.user, existing.messId);
+          const token = createPersistedDeviceSession(rootDb, existing.user, existing.messId, req);
           return {
             user: existing.user,
             messId: existing.messId,
@@ -1936,7 +1983,7 @@ async function startServer() {
             joinedAt: now,
           };
           rootDb.superAdmins.push(owner);
-          const token = createPersistedDeviceSession(rootDb, owner, 'PLATFORM');
+          const token = createPersistedDeviceSession(rootDb, owner, 'PLATFORM', req);
           return { user: owner, messId: 'PLATFORM', messName: 'Annix Platform', token };
         }
 
@@ -1964,7 +2011,7 @@ async function startServer() {
             joinedAt: now,
           };
           rootDb.users.push(admin);
-          const token = createPersistedDeviceSession(rootDb, admin, rootDb.messConfig.id);
+          const token = createPersistedDeviceSession(rootDb, admin, rootDb.messConfig.id, req);
           return {
             user: admin,
             messId: rootDb.messConfig.id,
@@ -2055,7 +2102,7 @@ async function startServer() {
             return { error: 'This mess workspace is temporarily suspended.', status: 403 as const };
           }
           existing.user.googleSub = decoded.uid;
-          const token = createPersistedDeviceSession(rootDb, existing.user, existing.messId);
+          const token = createPersistedDeviceSession(rootDb, existing.user, existing.messId, req);
           return {
             user: existing.user,
             messId: existing.messId,
@@ -2083,7 +2130,7 @@ async function startServer() {
             joinedAt: now,
           };
           rootDb.superAdmins.push(owner);
-          const token = createPersistedDeviceSession(rootDb, owner, 'PLATFORM');
+          const token = createPersistedDeviceSession(rootDb, owner, 'PLATFORM', req);
           return { user: owner, messId: 'PLATFORM', messName: 'Annix Platform', token };
         }
 
@@ -2111,7 +2158,7 @@ async function startServer() {
             joinedAt: now,
           };
           rootDb.users.push(admin);
-          const token = createPersistedDeviceSession(rootDb, admin, rootDb.messConfig.id);
+          const token = createPersistedDeviceSession(rootDb, admin, rootDb.messConfig.id, req);
           return {
             user: admin,
             messId: rootDb.messConfig.id,
@@ -2238,6 +2285,81 @@ async function startServer() {
       messConfig: toPublicMessConfig(activeWs.messConfig),
       seatStats: getSeatStats(activeWs),
     });
+  });
+
+  app.get('/api/auth/sessions', requireAuth, async (req: AuthenticatedRequest, res) => {
+    const activeToken = req.activeSessionToken || extractSessionToken(req).token;
+    const currentHash = activeToken && activeToken.startsWith('ds_') ? hashDeviceSessionToken(activeToken) : '';
+    const uaFallback = parseUserAgentSummary(req.get('user-agent'));
+    const nowIso = new Date().toISOString();
+
+    const sessions = await updateDb((rootDb) => {
+      if (!Array.isArray(rootDb.deviceSessions)) {
+        rootDb.deviceSessions = [];
+      }
+      const mine = rootDb.deviceSessions.filter((s) => s.userId === req.auth!.userId);
+      for (const s of mine) {
+        if (currentHash && s.tokenHash === currentHash) {
+          s.lastSeenAt = nowIso;
+          if (!s.deviceLabel) {
+            s.deviceType = uaFallback.deviceType;
+            s.deviceLabel = uaFallback.deviceLabel;
+            s.browser = uaFallback.browser;
+            s.os = uaFallback.os;
+          }
+        }
+      }
+      return mine
+        .map((s) => ({
+          id: s.id,
+          deviceType: s.deviceType ?? 'DESKTOP',
+          deviceLabel: s.deviceLabel ?? 'Signed-in Browser',
+          browser: s.browser ?? 'Browser',
+          os: s.os ?? 'Device',
+          createdAt: s.createdAt,
+          lastSeenAt: s.lastSeenAt,
+          isCurrent: Boolean(currentHash && s.tokenHash === currentHash),
+        }))
+        .sort((a, b) => (a.isCurrent === b.isCurrent ? b.lastSeenAt.localeCompare(a.lastSeenAt) : a.isCurrent ? -1 : 1));
+    });
+
+    res.json({ sessions });
+  });
+
+  app.delete('/api/auth/sessions/:sessionId', requireAuth, async (req: AuthenticatedRequest, res) => {
+    const sessionId = typeof req.params.sessionId === 'string' ? req.params.sessionId.trim() : '';
+    if (!sessionId) {
+      res.status(400).json({ error: 'Session ID is required.' });
+      return;
+    }
+
+    const activeToken = req.activeSessionToken || extractSessionToken(req).token;
+    const currentHash = activeToken && activeToken.startsWith('ds_') ? hashDeviceSessionToken(activeToken) : '';
+
+    const outcome = await updateDb((rootDb) => {
+      if (!Array.isArray(rootDb.deviceSessions)) {
+        return { found: false, revokedCurrent: false };
+      }
+      const target = rootDb.deviceSessions.find(
+        (s) => s.id === sessionId && s.userId === req.auth!.userId
+      );
+      if (!target) {
+        return { found: false, revokedCurrent: false };
+      }
+      const revokedCurrent = Boolean(currentHash && target.tokenHash === currentHash);
+      rootDb.deviceSessions = rootDb.deviceSessions.filter((s) => s.id !== sessionId);
+      return { found: true, revokedCurrent };
+    });
+
+    if (!outcome.found) {
+      res.status(404).json({ error: 'Device session not found.' });
+      return;
+    }
+
+    if (outcome.revokedCurrent) {
+      clearSessionCookie(req, res);
+    }
+    res.json({ ok: true, revokedCurrent: outcome.revokedCurrent });
   });
 
   app.patch('/api/auth/profile', requireAuth, async (req: AuthenticatedRequest, res) => {

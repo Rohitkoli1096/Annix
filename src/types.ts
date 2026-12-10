@@ -763,3 +763,15 @@ export interface SuperAdminMessDetailsResponse {
     recentNotices: MessNotice[];
   };
 }
+
+export interface DeviceSessionPublic {
+  id: string;
+  deviceType: 'MOBILE' | 'TABLET' | 'DESKTOP';
+  deviceLabel: string;
+  browser: string;
+  os: string;
+  createdAt: string;
+  lastSeenAt: string;
+  isCurrent: boolean;
+}
+

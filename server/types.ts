@@ -117,6 +117,10 @@ export interface DeviceSessionRecord {
   role: UserRole;
   email: string;
   messId: string;
+  deviceType?: 'MOBILE' | 'TABLET' | 'DESKTOP';
+  deviceLabel?: string;
+  browser?: string;
+  os?: string;
   createdAt: string;
   lastSeenAt: string;
 }

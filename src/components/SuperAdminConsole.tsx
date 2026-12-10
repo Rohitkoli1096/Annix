@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Building2,
+  Camera,
   CheckCircle2,
   ChevronRight,
   Copy,
@@ -11,15 +12,18 @@ import {
   Download,
   Edit3,
   Eye,
+  EyeOff,
   Inbox,
   KeyRound,
   LayoutGrid,
+  Lock,
   LogOut,
   Mail,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
   PauseCircle,
+  Phone,
   PlayCircle,
   Plus,
   RefreshCw,
@@ -27,14 +31,16 @@ import {
   ShieldCheck,
   Sun,
   Trash2,
+  User as UserIcon,
   UserPlus,
   Users,
   Utensils,
   X,
   XCircle,
 } from 'lucide-react';
-import { apiFetch, formatINR, formatShortDate } from '../lib/api.ts';
+import { apiFetch, formatINR, formatShortDate, resolveApiUrl } from '../lib/api.ts';
 import { exportProfessionalExcel } from '../lib/excel.ts';
+import { compressProfileImage } from '../lib/image.ts';
 import { formatMobileNumberInput, normalizeAndValidateMobile } from '../lib/phone.ts';
 import type {
   PublicUser,
@@ -45,9 +51,10 @@ import type {
   SuperAdminMessSummary,
   SuperAdminOverviewResponse,
 } from '../types.ts';
+import { LoggedInDevicesPanel } from './ActionFeedbackMotion.tsx';
 import { BrandMark } from './BrandMark.tsx';
 
-type SuperTab = 'overview' | 'messes' | 'users' | 'billing' | 'inquiries' | 'more';
+type SuperTab = 'overview' | 'messes' | 'users' | 'billing' | 'inquiries' | 'more' | 'profile';
 type InspectSubTab = 'overview' | 'members' | 'removed' | 'financials' | 'operations';
 
 interface SuperAdminConsoleProps {
@@ -142,13 +149,28 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
   const [coOwnerPassword, setCoOwnerPassword] = useState('');
   const [savingOwner, setSavingOwner] = useState(false);
 
-  const [showProfileModal, setShowProfileModal] = useState(false);
   const [profName, setProfName] = useState(user.name);
   const [profPhone, setProfPhone] = useState(user.phone || '');
+  const [profAvatarBase64, setProfAvatarBase64] = useState('');
+  const [profClearAvatar, setProfClearAvatar] = useState(false);
   const [curPassword, setCurPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurPw, setShowCurPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
   const [profSaving, setProfSaving] = useState(false);
   const [pwSaving, setPwSaving] = useState(false);
+
+  const openProfilePage = () => {
+    setProfName(user.name);
+    setProfPhone(user.phone || '');
+    setProfAvatarBase64('');
+    setProfClearAvatar(false);
+    setCurPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setActiveTab('profile');
+  };
 
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
@@ -512,6 +534,20 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
     }
   };
 
+  const handleProfilePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const compressed = await compressProfileImage(file);
+      setProfAvatarBase64(compressed);
+      setProfClearAvatar(false);
+      setNotice(null);
+    } catch (err) {
+      setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Invalid profile image.' });
+    }
+  };
+
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     const phoneCheck = normalizeAndValidateMobile(profPhone, false);
@@ -525,11 +561,18 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
     try {
       const res = await apiFetch<{ user: PublicUser }>('/api/auth/profile', {
         method: 'PATCH',
-        body: JSON.stringify({ name: profName, phone: phoneCheck.formatted }),
+        body: JSON.stringify({
+          name: profName,
+          phone: phoneCheck.formatted,
+          avatarBase64: profAvatarBase64 || undefined,
+          clearAvatar: profClearAvatar || undefined,
+        }),
       });
       onUserUpdated?.(res.user);
-      setNotice({ type: 'ok', text: 'Owner profile saved.' });
-      setShowProfileModal(false);
+      setProfAvatarBase64('');
+      setProfClearAvatar(false);
+      setNotice({ type: 'ok', text: 'Owner profile saved and synced across platform.' });
+      await loadOverview();
     } catch (err) {
       setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Failed to save profile.' });
     } finally {
@@ -539,6 +582,10 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (confirmPassword && newPassword !== confirmPassword) {
+      setNotice({ type: 'err', text: 'New password and confirmation do not match.' });
+      return;
+    }
     setPwSaving(true);
     setNotice(null);
     try {
@@ -548,8 +595,8 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
       });
       setCurPassword('');
       setNewPassword('');
-      setNotice({ type: 'ok', text: 'Owner password updated.' });
-      setShowProfileModal(false);
+      setConfirmPassword('');
+      setNotice({ type: 'ok', text: 'Owner password updated securely.' });
     } catch (err) {
       setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Failed to update password.' });
     } finally {
@@ -643,6 +690,7 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
     { id: 'billing', label: `Plans & GST Orders`, icon: CreditCard },
     { id: 'inquiries', label: `Leads (${totals?.totalInquiries ?? 0})`, icon: Inbox },
     { id: 'more', label: 'More Features', icon: LayoutGrid },
+    { id: 'profile', label: 'Owner Profile', icon: UserIcon },
   ];
 
   const mobileBottomTabs: Array<{
@@ -663,7 +711,8 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
   const sidebarGroups: Array<{ label: string; items: typeof tabs }> = [
     { label: 'Overview', items: tabs.filter((t) => t.id === 'overview') },
     { label: 'Workspaces & Directory', items: tabs.filter((t) => t.id === 'messes' || t.id === 'users') },
-    { label: 'Revenue & Leads', items: tabs.filter((t) => t.id === 'billing' || t.id === 'inquiries' || t.id === 'more') },
+    { label: 'Revenue & Leads', items: tabs.filter((t) => t.id === 'billing' || t.id === 'inquiries') },
+    { label: 'Account & Tools', items: tabs.filter((t) => t.id === 'profile' || t.id === 'more') },
   ]
     .map((g) => ({
       ...g,
@@ -770,16 +819,24 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  setProfName(user.name);
-                  setProfPhone(user.phone || '');
-                  setShowProfileModal(true);
-                }}
-                className="min-w-0 flex-1 flex items-center gap-2.5 text-left rounded-lg px-2 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                onClick={openProfilePage}
+                className={`min-w-0 flex-1 flex items-center gap-2.5 text-left rounded-lg px-2 py-1.5 transition-colors cursor-pointer ${
+                  activeTab === 'profile'
+                    ? 'bg-emerald-50 dark:bg-slate-800'
+                    : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
               >
-                <span className="h-8 w-8 rounded-full bg-[#1B5E3A] text-white text-xs font-bold flex items-center justify-center shrink-0">
-                  {user.name.slice(0, 1).toUpperCase()}
-                </span>
+                {user.avatarUrl ? (
+                  <img
+                    src={resolveApiUrl(user.avatarUrl)}
+                    alt={user.name}
+                    className="h-8 w-8 rounded-full object-cover border border-emerald-200 dark:border-slate-700 shrink-0"
+                  />
+                ) : (
+                  <span className="h-8 w-8 rounded-full bg-[#1B5E3A] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    {user.name.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{user.name}</p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Website Owner</p>
@@ -876,16 +933,25 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
 
               <button
                 type="button"
-                onClick={() => {
-                  setProfName(user.name);
-                  setProfPhone(user.phone || '');
-                  setShowProfileModal(true);
-                }}
-                className="hidden sm:inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                onClick={openProfilePage}
+                aria-label="Open Owner Profile"
+                className={`inline-flex min-h-[34px] sm:min-h-[36px] items-center gap-2 rounded-lg border px-2 sm:px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'profile'
+                    ? 'border-[#1B5E3A] bg-emerald-50 dark:bg-emerald-950/40 text-[#1B5E3A] dark:text-emerald-300'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
+                }`}
               >
-                <span className="h-6 w-6 rounded-full bg-[#1B5E3A] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                  {user.name.slice(0, 1).toUpperCase()}
-                </span>
+                {user.avatarUrl ? (
+                  <img
+                    src={resolveApiUrl(user.avatarUrl)}
+                    alt={user.name}
+                    className="h-6 w-6 rounded-full object-cover border border-emerald-200 dark:border-slate-600 shrink-0"
+                  />
+                ) : (
+                  <span className="h-6 w-6 rounded-full bg-[#1B5E3A] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                    {user.name.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
                 <span className="hidden md:inline max-w-[120px] truncate">{user.name}</span>
               </button>
 
@@ -2050,9 +2116,17 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                 {/* Owner Profile Card */}
                 <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="h-12 w-12 rounded-2xl bg-[#1B5E3A] text-white font-display text-lg font-extrabold flex items-center justify-center shrink-0">
-                      {user.name.slice(0, 1).toUpperCase()}
-                    </div>
+                    {user.avatarUrl ? (
+                      <img
+                        src={resolveApiUrl(user.avatarUrl)}
+                        alt={user.name}
+                        className="h-12 w-12 rounded-2xl object-cover border border-emerald-200 dark:border-slate-700 shrink-0"
+                      />
+                    ) : (
+                      <div className="h-12 w-12 rounded-2xl bg-[#1B5E3A] text-white font-display text-lg font-extrabold flex items-center justify-center shrink-0">
+                        {user.name.slice(0, 1).toUpperCase()}
+                      </div>
+                    )}
                     <div className="min-w-0">
                       <p className="font-display text-sm font-extrabold text-slate-900 dark:text-white truncate">
                         {user.name}
@@ -2068,15 +2142,11 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                   <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
                     <button
                       type="button"
-                      onClick={() => {
-                        setProfName(user.name);
-                        setProfPhone(user.phone || '');
-                        setShowProfileModal(true);
-                      }}
-                      className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 px-3 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                      onClick={openProfilePage}
+                      className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 px-3 text-xs font-semibold hover:border-[#1B5E3A] whitespace-nowrap cursor-pointer"
                     >
-                      <KeyRound className="h-3.5 w-3.5 text-[#1B5E3A] shrink-0" />
-                      <span>Edit Profile</span>
+                      <UserIcon className="h-3.5 w-3.5 text-[#1B5E3A] shrink-0" />
+                      <span>Open Profile Page</span>
                     </button>
                     <button
                       type="button"
@@ -2268,6 +2338,449 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                 </section>
               </div>
             )}
+
+            {/* DEDICATED PROFESSIONAL SUPER ADMIN PROFILE & SECURITY PAGE */}
+            {activeTab === 'profile' && (
+              <div className="space-y-5">
+                {/* Executive Identity Header Card */}
+                <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                  <div className="h-20 sm:h-24 bg-[#1B5E3A] relative border-b-2 border-[#F96E2A] px-5 sm:px-6 flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-emerald-100 text-xs font-semibold">
+                      <Crown className="h-4 w-4 text-[#F96E2A]" />
+                      <span>Annix Multi-Mess Platform · Executive Owner Account</span>
+                    </div>
+                    <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-white">
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+                      {user.status}
+                    </span>
+                  </div>
+
+                  <div className="px-5 sm:px-6 pb-5 sm:pb-6">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 -mt-9 sm:-mt-10">
+                      <div className="flex flex-col sm:flex-row sm:items-end gap-4 min-w-0">
+                        <div className="relative shrink-0 self-start">
+                          {profAvatarBase64 || (!profClearAvatar && user.avatarUrl) ? (
+                            <img
+                              src={profAvatarBase64 || resolveApiUrl(user.avatarUrl || '')}
+                              alt={user.name}
+                              className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover border-4 border-white dark:border-slate-900 bg-white shadow-sm"
+                            />
+                          ) : (
+                            <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl border-4 border-white dark:border-slate-900 bg-[#14472B] text-white font-display text-2xl sm:text-3xl font-extrabold flex items-center justify-center shadow-sm">
+                              {user.name.slice(0, 1).toUpperCase()}
+                            </div>
+                          )}
+                          <label
+                            className="absolute -bottom-1.5 -right-1.5 h-8 w-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center shadow-sm hover:text-[#1B5E3A] cursor-pointer"
+                            title="Upload profile photo"
+                          >
+                            <Camera className="h-3.5 w-3.5" />
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              onChange={handleProfilePhotoSelect}
+                              className="sr-only"
+                            />
+                          </label>
+                        </div>
+
+                        <div className="min-w-0 pt-1 sm:pb-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
+                              {user.name}
+                            </h2>
+                            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 text-[10.5px] font-bold text-[#1B5E3A] dark:text-emerald-300">
+                              Website Owner · Super Admin
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
+                            <span className="inline-flex items-center gap-1.5 truncate">
+                              <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                              {user.email}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 font-mono">
+                              <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                              {user.phone || 'Phone not added'}
+                            </span>
+                            <span className="font-mono text-[11px] font-semibold text-[#1B5E3A] dark:text-emerald-400">
+                              ID: {user.memberCode}
+                            </span>
+                            {user.joinedAt && (
+                              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                                Joined {formatShortDate(user.joinedAt)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => void handleExportPlatformReport()}
+                          className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#1B5E3A] hover:text-[#1B5E3A] whitespace-nowrap cursor-pointer"
+                        >
+                          <Download className="h-3.5 w-3.5 shrink-0" />
+                          <span>Platform Excel</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onSignOut}
+                          className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 px-3.5 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 whitespace-nowrap cursor-pointer"
+                        >
+                          <LogOut className="h-3.5 w-3.5 shrink-0" />
+                          <span>Sign Out</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Platform Oversight KPI Summary Strip (2x2 mobile, 4-col desktop) */}
+                <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Mess Workspaces
+                    </p>
+                    <p className="font-display text-2xl font-extrabold font-mono tabular-nums text-slate-900 dark:text-white">
+                      {totals.totalMesses}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {totals.activeMesses} active · {totals.suspendedMesses} suspended
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Managed Accounts
+                    </p>
+                    <p className="font-display text-2xl font-extrabold font-mono tabular-nums text-slate-900 dark:text-white">
+                      {totals.totalActiveMembers + totals.totalStaff + totals.totalAdmins}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {totals.totalActiveMembers} diners · {totals.totalAdmins} admins
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Monthly Collected
+                    </p>
+                    <p className="font-display text-2xl font-extrabold font-mono tabular-nums text-[#1B5E3A] dark:text-emerald-400">
+                      {formatINR(totals.totalMonthlyCollectedInr)}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Pending dues: {formatINR(totals.totalPendingDuesInr)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Owner Governance
+                    </p>
+                    <p className="font-display text-2xl font-extrabold font-mono tabular-nums text-slate-900 dark:text-white">
+                      {data.superAdmins.length}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Co-owners · {totals.openTickets} open ticket(s)
+                    </p>
+                  </div>
+                </section>
+
+                {/* Main Two-Column Executive Profile Grid */}
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                  {/* Left Column: Account Identity & Password Security */}
+                  <div className="xl:col-span-7 space-y-5">
+                    <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+                        <div>
+                          <h3 className="font-display text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                            <UserIcon className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
+                            Personal Identity &amp; Contact
+                          </h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            Update your display name, contact phone, and owner avatar shown across platform logs.
+                          </p>
+                        </div>
+                        {(profAvatarBase64 || (user.avatarUrl && !profClearAvatar)) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfAvatarBase64('');
+                              setProfClearAvatar(true);
+                            }}
+                            className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
+                          >
+                            Remove photo
+                          </button>
+                        )}
+                      </div>
+
+                      <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                          <div>
+                            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                              Full Name
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={profName}
+                              onChange={(e) => setProfName(e.target.value)}
+                              placeholder="Enter your full name"
+                              className="w-full min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-slate-900 dark:text-white focus:border-[#1B5E3A] focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                              Mobile Number
+                            </label>
+                            <input
+                              type="tel"
+                              inputMode="tel"
+                              maxLength={16}
+                              value={profPhone}
+                              onChange={(e) => setProfPhone(formatMobileNumberInput(e.target.value))}
+                              placeholder="+91 98765 43210"
+                              className="w-full min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 font-mono text-slate-900 dark:text-white focus:border-[#1B5E3A] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                          <div>
+                            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                              Primary Login Email
+                            </label>
+                            <input
+                              type="email"
+                              disabled
+                              value={user.email}
+                              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3.5 text-slate-500 dark:text-slate-400 cursor-not-allowed"
+                            />
+                          </div>
+                          <div>
+                            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                              Platform Authority &amp; Code
+                            </label>
+                            <input
+                              type="text"
+                              disabled
+                              value={`${user.memberCode} · SUPER_ADMIN`}
+                              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3.5 font-mono text-slate-500 dark:text-slate-400 cursor-not-allowed"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            Changes sync immediately to your active session and co-owner directory.
+                          </p>
+                          <button
+                            type="submit"
+                            disabled={profSaving}
+                            className="min-h-[40px] inline-flex items-center gap-2 rounded-xl bg-[#1B5E3A] px-5 font-bold text-white hover:bg-[#14472B] disabled:opacity-60 cursor-pointer"
+                          >
+                            <CheckCircle2 className="h-4 w-4" />
+                            <span>{profSaving ? 'Saving Changes...' : 'Save Profile'}</span>
+                          </button>
+                        </div>
+                      </form>
+                    </section>
+
+                    <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+                      <div className="border-b border-slate-100 dark:border-slate-800 pb-3.5">
+                        <h3 className="font-display text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                          <Lock className="h-4 w-4 text-[#F96E2A]" />
+                          Password &amp; Security Credentials
+                        </h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          Rotate your Super Admin password regularly to protect multi-mess billing and workspace controls.
+                        </p>
+                      </div>
+
+                      <form onSubmit={handleChangePassword} className="space-y-4 text-xs">
+                        <div>
+                          <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                            Current Password
+                          </label>
+                          <div className="relative">
+                            <input
+                              type={showCurPw ? 'text' : 'password'}
+                              value={curPassword}
+                              onChange={(e) => setCurPassword(e.target.value)}
+                              placeholder="Enter current password"
+                              className="w-full min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-3.5 pr-10 text-slate-900 dark:text-white focus:border-[#1B5E3A] focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowCurPw((prev) => !prev)}
+                              className="absolute right-2.5 top-2.5 h-6 w-6 flex items-center justify-center rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                              aria-label={showCurPw ? 'Hide current password' : 'Show current password'}
+                            >
+                              {showCurPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                          <div>
+                            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                              New Password
+                            </label>
+                            <div className="relative">
+                              <input
+                                type={showNewPw ? 'text' : 'password'}
+                                required
+                                minLength={8}
+                                value={newPassword}
+                                onChange={(e) => setNewPassword(e.target.value)}
+                                placeholder="Minimum 8 characters"
+                                className="w-full min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-3.5 pr-10 text-slate-900 dark:text-white focus:border-[#1B5E3A] focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowNewPw((prev) => !prev)}
+                                className="absolute right-2.5 top-2.5 h-6 w-6 flex items-center justify-center rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                                aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
+                              >
+                                {showNewPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                              </button>
+                            </div>
+                          </div>
+                          <div>
+                            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                              Confirm New Password
+                            </label>
+                            <input
+                              type={showNewPw ? 'text' : 'password'}
+                              required
+                              minLength={8}
+                              value={confirmPassword}
+                              onChange={(e) => setConfirmPassword(e.target.value)}
+                              placeholder="Re-enter new password"
+                              className="w-full min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-slate-900 dark:text-white focus:border-[#1B5E3A] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                          <span
+                            className={`text-[11px] font-medium ${
+                              newPassword.length >= 8 && (!confirmPassword || newPassword === confirmPassword)
+                                ? 'text-[#1B5E3A] dark:text-emerald-400'
+                                : 'text-slate-500 dark:text-slate-400'
+                            }`}
+                          >
+                            Use at least 8 characters with letters and numbers.
+                          </span>
+                          <button
+                            type="submit"
+                            disabled={pwSaving}
+                            className="min-h-[40px] inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-900 dark:bg-slate-800 px-5 font-bold text-white hover:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-60 cursor-pointer"
+                          >
+                            <KeyRound className="h-4 w-4 text-[#F96E2A]" />
+                            <span>{pwSaving ? 'Updating...' : 'Update Password'}</span>
+                          </button>
+                        </div>
+                      </form>
+                    </section>
+                  </div>
+
+                  {/* Right Column: Active Devices, Co-Owners & System Infrastructure */}
+                  <div className="xl:col-span-5 space-y-5">
+                    <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+                      <LoggedInDevicesPanel onCurrentDeviceRevoked={onSignOut} />
+                    </section>
+
+                    <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+                      <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <div>
+                          <h3 className="font-display text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                            <ShieldCheck className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
+                            Co-Owners ({data.superAdmins.length})
+                          </h3>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            Super Admin accounts authorized on this platform.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setShowAddOwner(true)}
+                          className="min-h-[32px] inline-flex items-center gap-1 rounded-lg bg-[#1B5E3A] px-2.5 text-[11px] font-bold text-white hover:bg-[#14472B] cursor-pointer whitespace-nowrap"
+                        >
+                          <UserPlus className="h-3.5 w-3.5" />
+                          Add
+                        </button>
+                      </div>
+
+                      <div className="space-y-2.5">
+                        {data.superAdmins.map((owner) => (
+                          <div
+                            key={owner.id}
+                            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F7FAF8] dark:bg-slate-800/60 px-3.5 py-2.5 flex items-center justify-between gap-3"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className="h-8 w-8 rounded-lg bg-[#1B5E3A] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                {owner.name.slice(0, 1).toUpperCase()}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                                  {owner.name} {owner.id === user.id ? '(You)' : ''}
+                                </p>
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                  {owner.email} · {owner.memberCode}
+                                </p>
+                              </div>
+                            </div>
+                            {owner.id === user.id ? (
+                              <span className="text-[10.5px] font-bold text-[#1B5E3A] dark:text-emerald-400 shrink-0">
+                                ACTIVE
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={busyKey === `owner-${owner.id}`}
+                                onClick={() => void handleToggleOwnerStatus(owner)}
+                                className="min-h-[28px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer shrink-0"
+                              >
+                                {owner.status === 'ACTIVE' ? 'Archive' : 'Activate'}
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+
+                    <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 text-xs">
+                      <h3 className="font-display text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                        <Database className="h-4 w-4 text-[#1B5E3A] dark:text-emerald-400" />
+                        Platform Readiness
+                      </h3>
+                      <div className="space-y-2.5 text-slate-600 dark:text-slate-300">
+                        <div className="flex items-center justify-between">
+                          <span>Primary Database</span>
+                          <strong className="font-mono text-[#1B5E3A] dark:text-emerald-400">
+                            {data.databaseMode === 'cloudsql' ? 'PostgreSQL / Cloud SQL' : 'Local JSON'}
+                          </strong>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span>Email Dispatch</span>
+                          <strong>{data.emailConfigured ? 'Connected' : 'Pending setup'}</strong>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span>Payment Gateway</span>
+                          <strong>{data.razorpayConfigured ? 'Razorpay Live' : 'UPI QR Only'}</strong>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span>Oversight Mode</span>
+                          <strong className="font-mono text-[11px]">
+                            {data.privacyMode === 'STRICT_TENANT_ISOLATION' ? 'Strict Isolation' : 'Full Oversight'}
+                          </strong>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+            )}
           </>
         ) : null}
           </div>
@@ -2282,7 +2795,9 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
         <div className="grid grid-cols-5 h-14 items-center">
           {mobileBottomTabs.map((item) => {
             const Icon = item.icon;
-            const active = activeTab === item.id || (item.id === 'more' && activeTab === 'inquiries');
+            const active =
+              activeTab === item.id ||
+              (item.id === 'more' && (activeTab === 'inquiries' || activeTab === 'profile'));
             return (
               <button
                 key={item.id}
@@ -3333,92 +3848,6 @@ export const SuperAdminConsole: React.FC<SuperAdminConsoleProps> = ({
                   {savingOwner ? 'Adding...' : 'Create Co-Owner'}
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* OWNER PROFILE & PASSWORD MODAL */}
-      {showProfileModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
-          onClick={() => setShowProfileModal(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-              <div>
-                <h3 className="font-display text-base font-extrabold text-slate-900 dark:text-white">
-                  Website Owner Profile
-                </h3>
-                <p className="text-[11px] text-slate-500">
-                  {user.email} · {user.memberCode}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowProfileModal(false)}
-                className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg text-slate-400 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <form onSubmit={handleSaveProfile} className="space-y-3 text-xs">
-              <input
-                type="text"
-                required
-                value={profName}
-                onChange={(e) => setProfName(e.target.value)}
-                placeholder="Full Name"
-                className="w-full min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3"
-              />
-              <input
-                type="tel"
-                inputMode="tel"
-                maxLength={16}
-                value={profPhone}
-                onChange={(e) => setProfPhone(formatMobileNumberInput(e.target.value))}
-                placeholder="+91 98765 43210"
-                className="w-full min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 font-mono"
-              />
-              <button
-                type="submit"
-                disabled={profSaving}
-                className="min-h-[38px] rounded-xl bg-[#1B5E3A] px-4 font-bold text-white cursor-pointer"
-              >
-                {profSaving ? 'Saving...' : 'Save Profile'}
-              </button>
-            </form>
-            <form onSubmit={handleChangePassword} className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3 text-xs">
-              <p className="font-bold flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
-                <KeyRound className="h-3.5 w-3.5 text-[#1B5E3A]" />
-                Change Owner Password
-              </p>
-              <input
-                type="password"
-                value={curPassword}
-                onChange={(e) => setCurPassword(e.target.value)}
-                placeholder="Current password"
-                className="w-full min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3"
-              />
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="New password (min 8 chars)"
-                className="w-full min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3"
-              />
-              <button
-                type="submit"
-                disabled={pwSaving}
-                className="min-h-[38px] rounded-xl border border-slate-300 dark:border-slate-700 px-4 font-semibold cursor-pointer"
-              >
-                {pwSaving ? 'Updating...' : 'Update Password'}
-              </button>
             </form>
           </div>
         </div>

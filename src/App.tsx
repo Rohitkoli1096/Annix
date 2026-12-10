@@ -24,6 +24,7 @@ import {
   Utensils,
   X,
 } from 'lucide-react';
+import { LoggedInDevicesPanel } from './components/ActionFeedbackMotion.tsx';
 import { AttendanceView } from './components/AttendanceView.tsx';
 import { AppReloadSplash, BrandLogoLoader } from './components/AppReloadSplash.tsx';
 import { AuthScreen, type PostAuthIntent } from './components/AuthScreen.tsx';
@@ -1376,12 +1377,16 @@ export default function App() {
                   messConfig={messConfig}
                   todayIST={todayIST}
                   currentShiftIST={currentShiftIST}
+                  selectedMonth={selectedMonth || integrations.currentMonthIST}
                   todaySchedule={todaySchedule}
                   members={members}
                   attendance={attendance}
                   leaves={leaves}
                   guestRequests={guestRequests}
                   rsvps={rsvps}
+                  invoices={invoices}
+                  extras={extras}
+                  payments={payments}
                   onRefresh={() => loadWorkspace(user)}
                 />
               )}
@@ -1406,6 +1411,7 @@ export default function App() {
                   selectedMonth={selectedMonth || integrations.currentMonthIST}
                   onMonthChange={setSelectedMonth}
                   members={members}
+                  attendance={attendance}
                   invoices={invoices}
                   extras={extras}
                   payments={payments}
@@ -1629,7 +1635,7 @@ export default function App() {
       {/* Admin & Staff Profile + Password Modal */}
       {showProfileModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm overflow-y-auto">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-5 my-8">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-5 my-auto">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Your Profile &amp; Security</h3>
@@ -1785,6 +1791,8 @@ export default function App() {
                 {pwSaving ? 'Updating...' : 'Update Password'}
               </button>
             </form>
+
+            <LoggedInDevicesPanel compact onCurrentDeviceRevoked={handleSignOut} />
           </div>
         </div>
       )}

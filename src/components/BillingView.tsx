@@ -3,6 +3,7 @@ import {
   Check,
   CreditCard,
   Download,
+  FileText,
   Lock,
   Mail,
   MessageCircle,
@@ -17,9 +18,11 @@ import {
 } from 'lucide-react';
 import { apiFetch, formatINR, resolveApiUrl } from '../lib/api.ts';
 import { exportProfessionalExcel } from '../lib/excel.ts';
+import { exportMonthlyLedgerPdf } from '../lib/pdf.ts';
 import { OfficialReceiptModal } from './OfficialReceiptModal.tsx';
 import { RealQrScanner } from './RealQrScanner.tsx';
 import type {
+  AttendanceRecord,
   ExtraCharge,
   InvoiceRecord,
   MessConfigPublic,
@@ -36,6 +39,7 @@ interface BillingViewProps {
   selectedMonth: string;
   onMonthChange: (m: string) => void;
   members: PublicUser[];
+  attendance?: AttendanceRecord[];
   invoices: InvoiceRecord[];
   extras: ExtraCharge[];
   payments: PaymentRecord[];
@@ -74,6 +78,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
   selectedMonth,
   onMonthChange,
   members,
+  attendance = [],
   invoices,
   extras,
   payments,
@@ -81,6 +86,7 @@ export const BillingView: React.FC<BillingViewProps> = ({
   onRefresh,
 }) => {
   const isAdmin = user.role === 'ADMIN';
+  const [exportingPdf, setExportingPdf] = useState(false);
   const [expandedInvoiceId, setExpandedInvoiceId] = useState<string | null>(null);
   const [paymentQrData, setPaymentQrData] = useState<PaymentQrResponse | null>(null);
   const [receiptPayment, setReceiptPayment] = useState<PaymentRecord | null>(null);
@@ -207,6 +213,35 @@ export const BillingView: React.FC<BillingViewProps> = ({
         },
       ],
     });
+  };
+
+  const handleExportPdf = async () => {
+    setExportingPdf(true);
+    setStatusMsg(null);
+    try {
+      await exportMonthlyLedgerPdf({
+        messConfig,
+        month: selectedMonth,
+        members,
+        attendance,
+        invoices,
+        extras,
+        payments,
+        generatedBy: user.name,
+        memberOnlyId: user.role === 'MEMBER' ? user.id : undefined,
+      });
+      setStatusMsg({
+        type: 'ok',
+        text: `Monthly Attendance & Meal Billing Ledger PDF (${selectedMonth}) downloaded.`,
+      });
+    } catch (err) {
+      setStatusMsg({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Failed to generate PDF ledger.',
+      });
+    } finally {
+      setExportingPdf(false);
+    }
   };
 
   const handleRazorpayPay = async (targetMemberId: string) => {
@@ -510,6 +545,15 @@ export const BillingView: React.FC<BillingViewProps> = ({
           >
             <QrCode className="h-3.5 w-3.5 text-[#1B5E3A] dark:text-emerald-400 shrink-0" />
             <span>{verifyScannerOpen ? 'Close QR' : 'Verify QR'}</span>
+          </button>
+          <button
+            type="button"
+            disabled={exportingPdf}
+            onClick={() => void handleExportPdf()}
+            className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-[#1B5E3A] hover:text-[#1B5E3A] dark:hover:border-emerald-500 dark:hover:text-emerald-400 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
+          >
+            <FileText className="h-3.5 w-3.5 text-[#F96E2A] shrink-0" />
+            <span>{exportingPdf ? 'Generating PDF...' : 'Export PDF'}</span>
           </button>
           <button
             type="button"
