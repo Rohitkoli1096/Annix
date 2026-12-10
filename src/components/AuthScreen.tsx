@@ -346,16 +346,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
       }
 
       if (errors.length > 0) {
-        const msg = errors.join(' · ');
+        const uniqueErrors = Array.from(new Set(errors));
+        const msg = uniqueErrors.join(' · ');
         setApiLoadError(msg);
-        if (statusResult.status === 'rejected') {
-          setError(msg);
-        }
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unable to reach Annix server.';
       setApiLoadError(msg);
-      setError(msg);
     } finally {
       setLoadingStatus(false);
     }

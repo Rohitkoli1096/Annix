@@ -102,15 +102,84 @@ export async function apiFetch<T>(
     headers.set('X-Mess-Id', inMemoryActiveMessId);
   }
 
+  const configuredBase =
+    typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL
+      ? String(import.meta.env.VITE_API_BASE_URL).trim()
+      : '';
   const targetUrl = resolveApiUrl(path);
-  const response = await fetch(targetUrl, {
-    ...options,
-    credentials: 'include',
-    headers,
-  });
+  const isRelativeApiCall = !configuredBase && path.startsWith('/api/') && targetUrl.startsWith('/');
+  const canFallbackToDefaultOrigin =
+    isRelativeApiCall &&
+    typeof window !== 'undefined' &&
+    window.location.origin !== DEFAULT_API_BASE_URL;
 
-  const contentType = response.headers.get('content-type') || '';
-  const isJson = contentType.includes('application/json');
+  const executeFetch = async (url: string): Promise<Response> => {
+    try {
+      return await fetch(url, {
+        ...options,
+        credentials: 'include',
+        headers,
+      });
+    } catch (err) {
+      if (method === 'GET' || method === 'HEAD') {
+        await new Promise((resolve) => setTimeout(resolve, 750));
+        return await fetch(url, {
+          ...options,
+          credentials: 'include',
+          headers,
+        });
+      }
+      throw err;
+    }
+  };
+
+  let response: Response;
+  try {
+    response = await executeFetch(targetUrl);
+  } catch (err) {
+    if (canFallbackToDefaultOrigin) {
+      try {
+        response = await executeFetch(`${DEFAULT_API_BASE_URL}${path}`);
+      } catch {
+        throw new ApiError(
+          'Unable to reach the Annix server right now. Please check your connection and try again.',
+          0,
+          'NETWORK_ERROR'
+        );
+      }
+    } else {
+      throw new ApiError(
+        err instanceof Error && err.message && !/failed to fetch/i.test(err.message)
+          ? err.message
+          : 'Unable to reach the Annix server right now. Please check your connection and try again.',
+        0,
+        'NETWORK_ERROR'
+      );
+    }
+  }
+
+  let contentType = response.headers.get('content-type') || '';
+  let isJson = contentType.includes('application/json');
+
+  // If a static host (e.g. unrewritten preview) returns non-JSON 404/405 for /api/*, retry against DEFAULT_API_BASE_URL
+  if (
+    canFallbackToDefaultOrigin &&
+    !isJson &&
+    (response.status === 404 || response.status === 405)
+  ) {
+    try {
+      response = await executeFetch(`${DEFAULT_API_BASE_URL}${path}`);
+      contentType = response.headers.get('content-type') || '';
+      isJson = contentType.includes('application/json');
+    } catch {
+      throw new ApiError(
+        'Unable to reach the Annix server right now. Please check your connection and try again.',
+        0,
+        'NETWORK_ERROR'
+      );
+    }
+  }
+
   const payload = isJson
     ? await response.json().catch(() => ({}))
     : await response.text().catch(() => '');

@@ -816,7 +816,18 @@ async function startServer() {
           ...envOrigins,
         ].filter(Boolean)
       );
-      if (allowedOrigins.has(origin)) {
+      const isTrustedVercelOrigin = (() => {
+        try {
+          const u = new URL(origin);
+          return (
+            u.protocol === 'https:' &&
+            /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.vercel\.app$/i.test(u.hostname)
+          );
+        } catch {
+          return false;
+        }
+      })();
+      if (allowedOrigins.has(origin) || isTrustedVercelOrigin) {
         res.setHeader('Access-Control-Allow-Origin', origin);
         res.setHeader('Access-Control-Allow-Credentials', 'true');
         res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
