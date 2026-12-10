@@ -347,7 +347,19 @@ function enforcePlanFeature(
 }
 
 function resolvePortalBaseUrl(req: express.Request): string {
-  return process.env.APP_URL?.trim() || `${req.protocol}://${req.get('host') || 'localhost:3000'}`;
+  const configured = (process.env.FRONTEND_URL || process.env.APP_URL || '').trim();
+  if (configured && configured !== 'MY_APP_URL') {
+    return configured.replace(/\/+$/, '');
+  }
+  const reqOrigin = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : '';
+  if (reqOrigin && /^https:\/\//i.test(reqOrigin)) {
+    return reqOrigin.replace(/\/+$/, '');
+  }
+  const host = String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0].trim();
+  if (/^annix-1\.onrender\.com$/i.test(host)) {
+    return 'https://annix-six.vercel.app';
+  }
+  return `${req.protocol}://${host || 'localhost:3000'}`;
 }
 
 function makeReceiptNumber(): string {
@@ -849,6 +861,8 @@ async function startServer() {
         .filter(Boolean);
       const allowedOrigins = new Set(
         [
+          'https://annix-six.vercel.app',
+          'https://annix-1.onrender.com',
           'https://annix.onrender.com',
           'https://anntra-peg6.onrender.com',
           'https://messmate2-h2bx.onrender.com',
