@@ -1,0 +1,6 @@
+{
+  "name": "Mandairy",
+  "description": "Single-mess management system for daily meal ON/OFF statuses, QR attendance, continuous-absence rebates, UPI/Razorpay billing, and grounded Gemini AI insights.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
