@@ -6,29 +6,27 @@ import { initClarity } from './lib/clarity.ts';
 import { initGoogleAnalyticsAndTagManager } from './lib/analytics.ts';
 import './index.css';
 
-interface ErrorBoundaryState {
-  hasError: boolean;
-  message: string;
-}
-
-class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, ErrorBoundaryState> {
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
   constructor(props: { children: React.ReactNode }) {
     super(props);
     this.state = { hasError: false, message: '' };
   }
 
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+  static getDerivedStateFromError(error: Error) {
     return {
       hasError: true,
       message: error?.message || 'Unexpected rendering error occurred.',
     };
   }
 
-  override componentDidCatch(error: Error, info: React.ErrorInfo): void {
-    console.error('Annix UI error boundary caught:', error, info);
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    console.error('Annix UI ErrorBoundary caught error:', error, info);
   }
 
-  private handleResetAndReload = async () => {
+  private handleResetCacheAndReload = async () => {
     try {
       if ('serviceWorker' in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();
@@ -39,39 +37,40 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, Er
         await Promise.allSettled(keys.map((k) => caches.delete(k)));
       }
     } catch {
-      // ignore cleanup errors
+      // ignore cleanup failures
     }
     window.location.reload();
   };
 
-  override render() {
+  render() {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-[#F7F6F1] text-slate-900 flex items-center justify-center p-6">
-          <div className="w-full max-w-md rounded-2xl border border-emerald-900/15 bg-white p-6 shadow-xl space-y-4 text-center">
-            <div className="mx-auto h-12 w-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1B5E3A] font-display font-extrabold text-xl">
-              A
-            </div>
+          <div className="w-full max-w-md rounded-2xl border border-emerald-900/15 bg-white p-6 shadow-lg space-y-4 text-center">
+            <img src="/annix-logo.png" alt="Annix" className="h-12 w-auto mx-auto object-contain" />
             <div className="space-y-1.5">
-              <h1 className="text-lg font-display font-bold text-slate-900">
-                Annix hit an unexpected display error
-              </h1>
+              <h1 className="font-display text-lg font-bold text-slate-900">Unable to display Annix</h1>
               <p className="text-xs text-slate-600 leading-relaxed">
-                {this.state.message}
+                A display error occurred while loading the application. Reloading or clearing cached app files usually resolves this immediately.
               </p>
+              {this.state.message && (
+                <p className="mt-2 rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-[11px] font-mono text-rose-800 break-words">
+                  {this.state.message}
+                </p>
+              )}
             </div>
-            <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <div className="flex flex-col sm:flex-row gap-2 justify-center pt-1">
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="flex-1 rounded-xl bg-[#1B5E3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#14472B] cursor-pointer"
+                className="min-h-[40px] rounded-xl bg-[#1B5E3A] px-4 py-2 text-xs font-bold text-white hover:bg-[#14472B] cursor-pointer"
               >
-                Reload App
+                Reload Annix
               </button>
               <button
                 type="button"
-                onClick={() => void this.handleResetAndReload()}
-                className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                onClick={() => void this.handleResetCacheAndReload()}
+                className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 Clear Cache &amp; Reload
               </button>
@@ -81,6 +80,22 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, Er
       );
     }
     return this.props.children;
+  }
+}
+
+async function cleanupDevServiceWorkers(): Promise<void> {
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
+    return;
+  }
+  try {
+    const existing = await navigator.serviceWorker.getRegistrations();
+    await Promise.allSettled(existing.map((reg) => reg.unregister()));
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.allSettled(keys.map((k) => caches.delete(k)));
+    }
+  } catch {
+    // ignore cleanup failures
   }
 }
 
@@ -119,43 +134,27 @@ async function registerServiceWorker(): Promise<void> {
   }
 }
 
-async function unregisterDevServiceWorkers(): Promise<void> {
-  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
-    return;
-  }
-  try {
-    const existing = await navigator.serviceWorker.getRegistrations();
-    await Promise.allSettled(existing.map((reg) => reg.unregister()));
-    if ('caches' in window) {
-      const keys = await caches.keys();
-      await Promise.allSettled(
-        keys.filter((k) => k.startsWith('annix-')).map((k) => caches.delete(k))
-      );
-    }
-  } catch {
-    // ignore dev SW cleanup errors
-  }
-}
-
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  if (import.meta.env.PROD) {
-    if (document.readyState === 'complete') {
-      void registerServiceWorker();
-    } else {
-      window.addEventListener('load', () => {
-        void registerServiceWorker();
-      });
-    }
+  if (import.meta.env.DEV) {
+    void cleanupDevServiceWorkers();
+  } else if (document.readyState === 'complete') {
+    void registerServiceWorker();
   } else {
-    void unregisterDevServiceWorkers();
+    window.addEventListener('load', () => {
+      void registerServiceWorker();
+    });
   }
 }
 
 try {
   initClarity();
+} catch {
+  // ignore analytics initialization errors
+}
+try {
   initGoogleAnalyticsAndTagManager();
 } catch {
-  // ignore analytics bootstrap failures
+  // ignore analytics initialization errors
 }
 
 const rootEl = document.getElementById('root');

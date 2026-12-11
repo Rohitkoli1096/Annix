@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
 import express from 'express';
-import { createServer as createViteServer } from 'vite';
+import { build as buildViteApp, createServer as createViteServer } from 'vite';
 import {
   type AutoAiMenuResult,
   type AutoAiOpsGuardResult,
@@ -356,9 +356,6 @@ function resolvePortalBaseUrl(req: express.Request): string {
     return reqOrigin.replace(/\/+$/, '');
   }
   const host = String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0].trim();
-  if (/^annix-1\.onrender\.com$/i.test(host)) {
-    return 'https://annix-six.vercel.app';
-  }
   return `${req.protocol}://${host || 'localhost:3000'}`;
 }
 
@@ -861,8 +858,6 @@ async function startServer() {
         .filter(Boolean);
       const allowedOrigins = new Set(
         [
-          'https://annix-six.vercel.app',
-          'https://annix-1.onrender.com',
           'https://annix.onrender.com',
           'https://anntra-peg6.onrender.com',
           'https://messmate2-h2bx.onrender.com',
@@ -7422,6 +7417,20 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(process.cwd(), 'dist');
+    const distIndexPath = path.join(distPath, 'index.html');
+    const hasValidDistBuild = (): boolean => {
+      try {
+        if (!fs.existsSync(distIndexPath)) return false;
+        const html = fs.readFileSync(distIndexPath, 'utf8');
+        return html.includes('/assets/') && !html.includes('/src/main.tsx');
+      } catch {
+        return false;
+      }
+    };
+    if (!hasValidDistBuild()) {
+      console.warn('Production dist/index.html missing or unbuilt — running vite build automatically...');
+      await buildViteApp({ configFile: path.resolve(process.cwd(), 'vite.config.ts') });
+    }
     app.use(
       express.static(distPath, {
         setHeaders: (res, filePath) => {

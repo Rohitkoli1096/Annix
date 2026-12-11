@@ -123,8 +123,7 @@ async function networkFirstNavigation(request) {
     const networkResponse = await fetch(request);
     if (networkResponse && networkResponse.ok) {
       const url = new URL(request.url);
-      const contentType = (networkResponse.headers.get('content-type') || '').toLowerCase();
-      if ((url.pathname === '/' || url.pathname === '/index.html') && contentType.includes('text/html')) {
+      if (url.pathname === '/' || url.pathname === '/index.html') {
         const cache = await caches.open(APP_SHELL_CACHE);
         cache.put('/', networkResponse.clone()).catch(() => {});
       }

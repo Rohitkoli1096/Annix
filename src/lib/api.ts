@@ -40,7 +40,7 @@ export function getActiveMessId(): string | null {
   return inMemoryActiveMessId;
 }
 
-export const DEFAULT_API_BASE_URL = 'https://annix-1.onrender.com';
+export const DEFAULT_API_BASE_URL = 'https://annix.onrender.com';
 
 export function getApiBaseUrl(): string {
   const configured =
@@ -161,11 +161,11 @@ export async function apiFetch<T>(
   let contentType = response.headers.get('content-type') || '';
   let isJson = contentType.includes('application/json');
 
-  // If a static host or Vercel proxy returns non-JSON 404/405/502/504 for /api/*, retry directly against DEFAULT_API_BASE_URL
+  // If a static host returns non-JSON 404/405 for /api/*, retry directly against DEFAULT_API_BASE_URL
   if (
     canFallbackToDefaultOrigin &&
     !isJson &&
-    (response.status === 404 || response.status === 405 || response.status === 502 || response.status === 504)
+    (response.status === 404 || response.status === 405)
   ) {
     try {
       response = await executeFetch(`${DEFAULT_API_BASE_URL}${path}`);

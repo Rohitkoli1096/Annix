@@ -14,31 +14,13 @@
       "destination": "/index.html"
     },
     {
-      "source": "/((?!api/|assets/|videos/|manifest\\.json|service-worker\\.js|offline\\.html|.*\\..*).*)",
+      "source": "/((?!api/|assets/|.*\\..*).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
     {
       "source": "/service-worker.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/index.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/",
       "headers": [
         {
           "key": "Cache-Control",
