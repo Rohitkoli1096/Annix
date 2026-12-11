@@ -316,10 +316,14 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const fetchMe = () =>
-        apiFetch<{ user: PublicUser; messConfig: MessConfigPublic; seatStats: SeatStats }>(
-          '/api/auth/me'
-        );
+      const fetchMe = () => {
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 12000);
+        return apiFetch<{ user: PublicUser; messConfig: MessConfigPublic; seatStats: SeatStats }>(
+          '/api/auth/me',
+          { signal: controller.signal }
+        ).finally(() => window.clearTimeout(timer));
+      };
 
       try {
         let me: { user: PublicUser; messConfig: MessConfigPublic; seatStats: SeatStats };

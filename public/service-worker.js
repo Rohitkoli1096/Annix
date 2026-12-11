@@ -1,5 +1,5 @@
 /* Annix Production-Ready Progressive Web App Service Worker */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const APP_SHELL_CACHE = `annix-shell-${CACHE_VERSION}`;
 const STATIC_CACHE = `annix-static-${CACHE_VERSION}`;
 const PUBLIC_API_CACHE = `annix-public-${CACHE_VERSION}`;
@@ -123,7 +123,8 @@ async function networkFirstNavigation(request) {
     const networkResponse = await fetch(request);
     if (networkResponse && networkResponse.ok) {
       const url = new URL(request.url);
-      if (url.pathname === '/' || url.pathname === '/index.html') {
+      const contentType = (networkResponse.headers.get('content-type') || '').toLowerCase();
+      if ((url.pathname === '/' || url.pathname === '/index.html') && contentType.includes('text/html')) {
         const cache = await caches.open(APP_SHELL_CACHE);
         cache.put('/', networkResponse.clone()).catch(() => {});
       }

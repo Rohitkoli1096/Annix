@@ -393,6 +393,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
 
   const handleFirebaseGoogleSignIn = async () => {
     setError('');
+    if (!auth || !googleAuthProvider) {
+      setError('Google Sign-In is unavailable in this browser session. Please sign in with email and password.');
+      return;
+    }
     setSubmitting(true);
     try {
       const cred = await signInWithPopup(auth, googleAuthProvider);
